@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard แบบสำรวจพัฒนาบุคลากร - เทศบาลตำบลสันปูเลย 2570</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Sarabun', 'TH Sarabun New', Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; font-size: 34px; }
+
+/* ===== HEADER ===== */
+.header { background: linear-gradient(135deg, #1F4E79 0%, #2E75B6 100%); color: white; padding: 22px 28px; }
+.header h1 { font-size: 48px; font-weight: 700; margin-bottom: 6px; }
+.header p { font-size: 32px; opacity: 0.9; }
+.header-meta { display: flex; gap: 20px; margin-top: 14px; flex-wrap: wrap; }
+.header-badge { background: rgba(255,255,255,0.18); border-radius: 20px; padding: 5px 14px; font-size: 28px; }
+
+/* ===== TABS ===== */
+.tabs { background: white; border-bottom: 2px solid #e0e4ef; display: flex; padding: 0 24px; gap: 4px; overflow-x: auto; }
+.tab { padding: 14px 20px; cursor: pointer; border-bottom: 3px solid transparent; color: #555; font-size: 32px; font-weight: 500; white-space: nowrap; transition: all .2s; }
+.tab.active { border-bottom-color: #2E75B6; color: #2E75B6; font-weight: 700; }
+.tab:hover:not(.active) { background: #f5f8ff; }
+
+.content { padding: 22px 28px; max-width: 1280px; margin: 0 auto; }
+
+/* ===== INSTRUCTION BOX ===== */
+.instruction-box { background: #EEF4FB; border: 1.5px solid #2E75B6; border-radius: 10px; padding: 18px 22px; margin-bottom: 22px; }
+.instruction-box .inst-title { font-size: 34px; font-weight: 700; color: #1F4E79; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.instruction-box .inst-body { font-size: 32px; color: #333; line-height: 1.9; }
+.instruction-box .inst-body strong { color: #1F4E79; }
+
+/* ===== KPI CARDS ===== */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi { background: white; border-radius: 12px; padding: 20px 16px; border: 1px solid #e0e4ef; text-align: center; }
+.kpi-val { font-size: 64px; font-weight: 700; color: #1F4E79; line-height: 1; }
+.kpi-label { font-size: 28px; color: #555; margin-top: 8px; font-weight: 500; }
+.kpi-sub { font-size: 26px; color: #2E75B6; margin-top: 4px; font-weight: 600; }
+
+/* ===== GRID ===== */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 22px; }
+@media(max-width:760px) { .grid2,.grid3 { grid-template-columns: 1fr; } }
+
+/* ===== CARDS ===== */
+.card { background: white; border-radius: 12px; padding: 20px; border: 1px solid #e0e4ef; }
+.card-title { font-size: 32px; font-weight: 700; color: #1F4E79; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #e8ecf5; }
+
+/* ===== SURVEY FORM ===== */
+.survey-section { background: white; border-radius: 12px; padding: 22px; margin-bottom: 20px; border: 1px solid #e0e4ef; }
+.survey-section h3 { font-size: 36px; font-weight: 700; color: #1F4E79; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #D6E4F0; }
+.form-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+.form-row label { font-size: 32px; color: #333; font-weight: 600; min-width: 160px; }
+.radio-group { display: flex; gap: 18px; flex-wrap: wrap; }
+.radio-group label { display: flex; align-items: center; gap: 7px; font-size: 32px; color: #333; cursor: pointer; font-weight: 400; min-width: auto; }
+.radio-group input[type=radio] { width: 20px; height: 20px; accent-color: #2E75B6; cursor: pointer; flex-shrink: 0; }
+.checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.checkbox-item { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 32px; color: #222; line-height: 1.5; }
+.checkbox-item input { margin-top: 3px; width: 20px; height: 20px; accent-color: #2E75B6; flex-shrink: 0; }
+.rating-table { width: 100%; border-collapse: collapse; font-size: 32px; }
+.rating-table th { background: #1F4E79; color: white; padding: 12px 8px; text-align: center; font-size: 32px; }
+.rating-table td { padding: 12px 14px; border-bottom: 1px solid #eee; font-size: 32px; }
+.rating-table tr:nth-child(even) td { background: #f8faff; }
+.rating-table .sub-header td { background: #D6E4F0; font-weight: 700; color: #1F4E79; font-size: 32px; }
+.rating-table input[type=radio] { width: 22px; height: 22px; accent-color: #2E75B6; cursor: pointer; }
+select, input[type=text], input[type=number], textarea { border: 1px solid #cdd5e3; border-radius: 6px; padding: 12px 16px; font-size: 32px; font-family: inherit; color: #222; background: #fafbff; }
+input[type=text], input[type=number] { width: 100%; }
+select:focus, input:focus, textarea:focus { outline: none; border-color: #2E75B6; box-shadow: 0 0 0 2px rgba(46,117,182,0.15); }
+textarea { resize: vertical; min-height: 80px; width: 100%; }
+input[type=number].age-input { max-width: 150px; width: 150px; font-size: 32px; }
+.btn-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+.submit-btn { background: #2E75B6; color: white; border: none; padding: 16px 40px; border-radius: 8px; font-size: 34px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .2s; }
+.submit-btn:hover { background: #1F4E79; }
+.print-btn { background: white; color: #1F4E79; border: 2px solid #2E75B6; padding: 16px 36px; border-radius: 8px; font-size: 34px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .2s; display: none; }
+.print-btn:hover { background: #EEF4FB; }
+.hint { font-size: 26px; color: #888; margin-top: 4px; }
+.counter { font-size: 26px; color: #2E75B6; font-weight: 700; margin-left: 6px; }
+
+/* ===== CHARTS & TABLES ===== */
+.chart-wrap { position: relative; width: 100%; }
+.engagement-table { width: 100%; border-collapse: collapse; font-size: 32px; }
+.engagement-table th { background: #2E75B6; color: white; padding: 12px 14px; text-align: center; font-size: 32px; }
+.engagement-table td { padding: 12px 14px; border-bottom: 1px solid #eee; font-size: 32px; }
+.engagement-table tr:nth-child(even) td { background: #f8faff; }
+.score-bar { height: 10px; border-radius: 5px; background: #e0e4ef; }
+.score-fill { height: 100%; border-radius: 5px; }
+
+/* ===== TOAST ===== */
+.toast { position: fixed; top: 22px; right: 22px; background: #1F4E79; color: white; padding: 14px 22px; border-radius: 8px; font-size: 32px; font-weight: 600; z-index: 1000; display: none; box-shadow: 0 4px 20px rgba(0,0,0,0.25); }
+
+/* ===== MISC ===== */
+.empty-state { text-align: center; padding: 50px; color: #999; font-size: 32px; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.top-item { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 32px; }
+.top-rank { font-size: 40px; font-weight: 700; color: #2E75B6; width: 32px; flex-shrink: 0; }
+.top-text { flex: 1; color: #222; font-size: 32px; }
+.top-count { font-weight: 700; color: #1F4E79; font-size: 26px; background: #D6E4F0; padding: 3px 10px; border-radius: 10px; }
+.satisfaction-big { text-align: center; padding: 24px; }
+.satisfaction-score { font-size: 64px; font-weight: 700; color: #1F4E79; line-height: 1; }
+.satisfaction-label { font-size: 32px; color: #555; margin-top: 8px; }
+.satisfaction-stars { font-size: 48px; color: #F4B942; margin-top: 10px; }
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  body { background: white; font-size: 13px; }
+  .header, .tabs, .tab-content:not(#tab-form), .btn-row, .instruction-box { display: none !important; }
+  #tab-form { display: block !important; padding: 0 !important; }
+  .print-header { display: block !important; }
+  .survey-section { border: 1px solid #ccc; border-radius: 0; page-break-inside: avoid; margin-bottom: 12px; padding: 14px; }
+  .rating-table th { background: #1F4E79 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rating-table .sub-header td { background: #D6E4F0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  input[type=radio], input[type=checkbox] { accent-color: #000; }
+}
+.print-header { display: none; text-align: center; margin-bottom: 20px; }
+.print-header h2 { font-size: 18px; font-weight: 700; color: #1F4E79; }
+.print-header p { font-size: 13px; color: #555; margin-top: 4px; }
+.print-header .print-inst { text-align: left; background: #f5f5f5; border: 1px solid #ccc; padding: 10px 14px; margin-top: 10px; font-size: 12px; line-height: 1.7; border-radius: 6px; }
+
+
+/* ===== TAB PRINT TOOLBAR ===== */
+.print-toolbar { margin-bottom: 16px; }
+.tab-print-btn { background: #1F4E79; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-size: 26px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .2s; }
+.tab-print-btn:hover { background: #2E75B6; }
+
+/* ===== PRINT: ซ่อน/แสดง ตามแท็บที่พิมพ์ ===== */
+@media print {
+  .no-print, .header, .tabs, .toast, #print-modal { display: none !important; }
+  body { background: white !important; margin: 0; padding: 0; }
+  .tab-content { display: none !important; }
+  .tab-content.printing { display: block !important; padding: 0 !important; }
+  .content { padding: 8mm 10mm !important; max-width: 100% !important; margin: 0 !important; }
+  .card { border: 1px solid #ccc !important; border-radius: 0 !important; break-inside: avoid; margin-bottom: 6mm !important; padding: 8px !important; }
+  .card-title { font-size: 13px !important; padding-bottom: 6px !important; margin-bottom: 8px !important; }
+  .grid2, .grid3 { grid-template-columns: 1fr 1fr !important; gap: 5mm !important; }
+  .kpi-row { gap: 4mm !important; }
+  .kpi { padding: 8px !important; }
+  .kpi-val { font-size: 22px !important; }
+  .kpi-label { font-size: 10px !important; }
+  .kpi-sub { font-size: 9px !important; }
+  .chart-wrap { height: 140px !important; }
+  .engagement-table th, .engagement-table td { font-size: 10px !important; padding: 4px 6px !important; }
+  .top-item { font-size: 11px !important; margin-bottom: 5px !important; }
+  .top-rank { font-size: 13px !important; }
+  .top-count { font-size: 10px !important; }
+  .satisfaction-score { font-size: 36px !important; }
+  .satisfaction-label { font-size: 11px !important; }
+  .satisfaction-stars { font-size: 18px !important; }
+  #devwork-summary table { font-size: 11px !important; }
+  #devwork-summary td, #devwork-summary th { padding: 4px 6px !important; }
+  #freq-stats { font-size: 11px !important; }
+  #records-list > div { font-size: 11px !important; padding: 8px !important; margin-bottom: 4px !important; }
+  .print-page-title { display: block !important; text-align: center; font-size: 16px; font-weight: 700; color: #1F4E79; margin-bottom: 6mm; padding-bottom: 3mm; border-bottom: 2px solid #1F4E79; }
+  @page { size: A4; margin: 12mm 10mm; }
+}
+.print-page-title { display: none; }
+
+/* ===== VALIDATION ===== */
+.field-error { display: none; color: #c0392b; font-size: 15px; font-weight: 600; margin-top: 8px; padding: 7px 12px; background: #fff0f0; border-left: 3px solid #e74c3c; border-radius: 4px; }
+.error-highlight { background: #fff8f8 !important; border: 1.5px solid #e74c3c !important; border-radius: 6px; }
+.req-star { color: #e74c3c; font-size: 14px; margin-left: 2px; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">✓ บันทึกข้อมูลเรียบร้อยแล้ว — คลิก "พิมพ์เอกสาร" เพื่อพิมพ์</div>
+
+<div class="header">
+  <div>
+    <h1>📊 Dashboard แบบสำรวจพัฒนาบุคลากรและความผูกพัน</h1>
+    <p>เทศบาลตำบลสันปูเลย — ประจำปีงบประมาณ พ.ศ. 2570</p>
+    <div class="header-meta">
+      <span class="header-badge" id="badge-total">ผู้ตอบแบบสำรวจ: 0 คน</span>
+      <span class="header-badge" id="badge-date">อัปเดตล่าสุด: —</span>
+      <span class="header-badge">สถานะ: เปิดรับข้อมูล</span>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('form')">📝 กรอกแบบสำรวจ</div>
+  <div class="tab" onclick="switchTab('summary')">📈 ภาพรวมผลสำรวจ</div>
+  <div class="tab" onclick="switchTab('development')">🎓 ความต้องการพัฒนา</div>
+  <div class="tab" onclick="switchTab('engagement')">💙 ความผูกพัน</div>
+  <div class="tab" onclick="switchTab('records')">🗂️ เอกสารที่จัดเก็บ</div>
+</div>
+
+<!-- TAB 1: FORM -->
+<div class="tab-content active content" id="tab-form">
+
+  <!-- หัวพิมพ์ (ซ่อนบนหน้าจอ แสดงเมื่อพิมพ์) -->
+  <div class="print-header">
+    <h2>แบบสำรวจความต้องการพัฒนาบุคลากรและความผูกพัน</h2>
+    <p>ของเทศบาลตำบลสันปูเลย &nbsp; ประจำปีงบประมาณ พ.ศ. 2570</p>
+    <p style="margin-top:4px;font-size:13px;color:#888">***************************</p>
+    <div class="print-inst">
+      <strong>คำชี้แจง :</strong> แบบสำรวจความต้องการพัฒนาบุคลากรและความผูกพันบุคลากรต่อเทศบาลตำบลสันปูเลย
+      มีวัตถุประสงค์เพื่อเป็นข้อมูลในการพัฒนาบุคลากรและสร้างความผูกพันของบุคลากรต่อองค์กรปกครองส่วนท้องถิ่น
+      โปรดทำเครื่องหมาย <strong>✓</strong> ลงในช่องที่ตรงกับความเห็นของท่าน
+    </div>
+  </div>
+
+  <!-- คำชี้แจง (แสดงบนหน้าจอ) -->
+  <div class="instruction-box">
+    <div class="inst-title">📋 คำชี้แจง</div>
+    <div class="inst-body">
+      แบบสำรวจความต้องการพัฒนาบุคลากรและความผูกพันบุคลากรต่อ<strong>เทศบาลตำบลสันปูเลย</strong>
+      มีวัตถุประสงค์เพื่อเป็นข้อมูลในการพัฒนาบุคลากรและสร้างความผูกพันของบุคลากรต่อองค์กรปกครองส่วนท้องถิ่น
+      โปรดทำเครื่องหมาย <strong>✓</strong> ลงในช่องที่ตรงกับความเห็นของท่าน<br>
+      <span style="color:#c0392b">⚠ ข้อมูลทั้งหมดจะถูกเก็บเป็นความลับและใช้เพื่อการพัฒนาบุคลากรเท่านั้น</span>
+    </div>
+  </div>
+
+  <!-- ตอนที่ 1 -->
+  <div class="survey-section">
+    <h3>ตอนที่ 1 — ข้อมูลทั่วไป</h3>
+
+    <div class="form-row">
+      <label>1.1 เพศ <span class="req-star">*</span></label>
+      <div class="radio-group" id="sec-gender">
+        <label><input type="radio" name="gender" value="ชาย"> ชาย</label>
+        <label><input type="radio" name="gender" value="หญิง"> หญิง</label>
+      </div>
+      <div class="field-error" id="err-gender"></div>
+    </div>
+
+    <div class="form-row">
+      <label>1.2 อายุ</label>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="number" id="age-exact" class="age-input" min="15" max="80" placeholder="ระบุ" oninput="autoSelectAgeRange(this.value)">
+        <span style="font-size:32px;color:#444;font-weight:500">ปี</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>1.3 ช่วงอายุ <span class="req-star">*</span></label>
+      <div class="radio-group" id="sec-age">
+        <label><input type="radio" name="age" value="ต่ำกว่า 24" onchange="syncAgeExact(this)"> ต่ำกว่า 24 ปี</label>
+        <label><input type="radio" name="age" value="25-29" onchange="syncAgeExact(this)"> 25–29 ปี</label>
+        <label><input type="radio" name="age" value="30-34" onchange="syncAgeExact(this)"> 30–34 ปี</label>
+        <label><input type="radio" name="age" value="35-39" onchange="syncAgeExact(this)"> 35–39 ปี</label>
+        <label><input type="radio" name="age" value="40-44" onchange="syncAgeExact(this)"> 40–44 ปี</label>
+        <label><input type="radio" name="age" value="45-49" onchange="syncAgeExact(this)"> 45–49 ปี</label>
+        <label><input type="radio" name="age" value="50-54" onchange="syncAgeExact(this)"> 50–54 ปี</label>
+        <label><input type="radio" name="age" value="55+" onchange="syncAgeExact(this)"> 55 ปีขึ้นไป</label>
+      </div>
+      <div class="field-error" id="err-age"></div>
+    </div>
+
+    <div class="form-row">
+      <label>1.4 การศึกษา <span class="req-star">*</span></label>
+      <div class="radio-group" id="sec-edu">
+        <label><input type="radio" name="edu" value="ต่ำกว่า ปวช."> ต่ำกว่า ปวช.</label>
+        <label><input type="radio" name="edu" value="ปวช."> ปวช.</label>
+        <label><input type="radio" name="edu" value="ปวส."> ปวส.</label>
+        <label><input type="radio" name="edu" value="ป.ตรี"> ป.ตรี</label>
+        <label><input type="radio" name="edu" value="ป.โท"> ป.โท</label>
+        <label><input type="radio" name="edu" value="ป.เอก"> ป.เอก</label>
+      </div>
+      <div class="field-error" id="err-edu"></div>
+    </div>
+
+    <div class="form-row">
+      <label>1.5 ประเภทบุคลากร <span class="req-star">*</span></label>
+      <div class="radio-group" id="sec-staffType">
+        <label><input type="radio" name="staffType" value="ข้าราชการ/พนักงานส่วนท้องถิ่น" onchange="toggleStaffCat(this.value)"> ข้าราชการ/พนักงานส่วนท้องถิ่น</label>
+        <label><input type="radio" name="staffType" value="ข้าราชการ/พนักงานครู" onchange="toggleStaffCat(this.value)"> ข้าราชการ/พนักงานครู</label>
+        <label><input type="radio" name="staffType" value="ลูกจ้างประจำ" onchange="toggleStaffCat(this.value)"> ลูกจ้างประจำ</label>
+        <label><input type="radio" name="staffType" value="พนักงานจ้าง" onchange="toggleStaffCat(this.value)"> พนักงานจ้าง</label>
+      </div>
+      <div class="field-error" id="err-staffType"></div>
+    </div>
+
+    <div id="row-staffCat" style="display:none">
+    <div class="form-row">
+      <label>1.6 ประเภท <span class="req-star">*</span></label>
+      <div class="radio-group" id="sec-staffCat">
+        <label><input type="radio" name="staffCat" value="บริหารท้องถิ่น"> บริหารท้องถิ่น</label>
+        <label><input type="radio" name="staffCat" value="อำนวยการท้องถิ่น"> อำนวยการท้องถิ่น</label>
+        <label><input type="radio" name="staffCat" value="วิชาการ"> วิชาการ</label>
+        <label><input type="radio" name="staffCat" value="ทั่วไป"> ทั่วไป</label>
+        <label><input type="radio" name="staffCat" value="ข้าราชการ/พนักงานครู"> ข้าราชการ/พนักงานครู</label>
+      </div>
+      <div class="field-error" id="err-staffCat"></div>
+    </div>
+    </div>
+
+    <div class="form-row">
+      <label>1.7 สายงาน <span style="color:#888;font-size:12px">(ถ้ามี)</span></label>
+      <input type="text" id="job-line" placeholder="ระบุสายงาน..." style="max-width:300px">
+      <div class="field-error" id="err-jobline"></div>
+    </div>
+  </div>
+
+  <!-- ตอนที่ 2 -->
+  <div class="survey-section">
+    <h3>ตอนที่ 2 — ความต้องการพัฒนาบุคลากร</h3>
+
+    <div style="margin-bottom:18px">
+      <div id="sec-knowledge" style="padding:4px 0">
+      <div style="font-weight:700;font-size: 32px;color:#1F4E79;margin-bottom:10px">
+        1. ความต้องการพัฒนาความรู้สำหรับบุคลากรท้องถิ่น <span class="req-star">*</span>
+        <span style="color:#888;font-weight:400">(เลือกได้ไม่เกิน 3 ความรู้)</span>
+        <span class="counter" id="know-count">เลือกแล้ว 0/3</span>
+      </div>
+      <div class="checkbox-grid" style="font-size: 32px;gap:10px">
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้ที่จำเป็นในงาน" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้ที่จำเป็นในงาน</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องกฎหมาย" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องกฎหมาย</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องเศรษฐกิจพอเพียง" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องเศรษฐกิจพอเพียง</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้ทั่วไปเรื่องชุมชน" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้ทั่วไปเรื่องชุมชน</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องการจัดการความรู้" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องการจัดการความรู้</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องการจัดทำแผนปฏิบัติการและแผนยุทธศาสตร์" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องการจัดทำแผนปฏิบัติการและแผนยุทธศาสตร์</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องการติดตามและประเมินผล" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องการติดตามและประเมินผล</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องระบบการจัดการองค์กร" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องระบบการจัดการองค์กร</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องการวิเคราะห์ผลกระทบต่างๆ เช่น ผลกระทบสิ่งแวดล้อม" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องการวิเคราะห์ผลกระทบต่างๆ เช่น ผลกระทบสิ่งแวดล้อม</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องการทำงบการเงิน และงบประมาณ" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องการทำงบการเงิน และงบประมาณ</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องระบบบริหารงานการคลัง" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องระบบบริหารงานการคลัง</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องการบริหารความเสี่ยง" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องการบริหารความเสี่ยง</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องบัญชีและระบบบัญชี" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องบัญชีและระบบบัญชี</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องจัดซื้อจัดจ้างและกฎระเบียบพัสดุ" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องจัดซื้อจัดจ้างและกฎระเบียบพัสดุ</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องการบริหารทรัพยากรบุคคล" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องการบริหารทรัพยากรบุคคล</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องการพัฒนาบุคลากร" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องการพัฒนาบุคลากร</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องงานธุรการและงานสารบรรณ" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องงานธุรการและงานสารบรรณ</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องสถานการณ์ภายนอกและผลกระทบต่อเศรษฐกิจและสังคมพื้นที่" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องสถานการณ์ภายนอกและผลกระทบต่อเศรษฐกิจและสังคมพื้นที่</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องสื่อสารสาธารณะ" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องสื่อสารสาธารณะ</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องการบริหารจัดการ Hardware Software และ Network" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องการบริหารจัดการ Hardware Software และ Network</label>
+        <label class="checkbox-item" style="font-size: 32px"><input type="checkbox" name="knowledge" value="ความรู้เรื่องบรรณารักษ์" onchange="limitCheck('knowledge',3,'know-count')"> ความรู้เรื่องบรรณารักษ์</label>
+      </div>
+      <div class="field-error" id="err-knowledge"></div>
+    </div>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div id="sec-skill" style="padding:4px 0">
+      <div style="font-weight:700;font-size:32px;color:#1F4E79;margin-bottom:10px">
+        2. ความต้องการพัฒนาทักษะ <span class="req-star">*</span>
+        <span style="color:#888;font-weight:400">(เลือกได้ไม่เกิน 3 ทักษะ)</span>
+        <span class="counter" id="skill-count">เลือกแล้ว 0/3</span>
+      </div>
+      <div class="checkbox-grid">
+        <label class="checkbox-item"><input type="checkbox" name="skill" value="ทักษะการบริหารข้อมูล" onchange="limitCheck('skill',3,'skill-count')"> ทักษะการบริหารข้อมูล</label>
+        <label class="checkbox-item"><input type="checkbox" name="skill" value="ทักษะการใช้คอมพิวเตอร์" onchange="limitCheck('skill',3,'skill-count')"> ทักษะการใช้คอมพิวเตอร์</label>
+        <label class="checkbox-item"><input type="checkbox" name="skill" value="ทักษะการประสานงาน" onchange="limitCheck('skill',3,'skill-count')"> ทักษะการประสานงาน</label>
+        <label class="checkbox-item"><input type="checkbox" name="skill" value="ทักษะการสืบสวน" onchange="limitCheck('skill',3,'skill-count')"> ทักษะการสืบสวน</label>
+        <label class="checkbox-item"><input type="checkbox" name="skill" value="ทักษะการบริหารโครงการ" onchange="limitCheck('skill',3,'skill-count')"> ทักษะการบริหารโครงการ</label>
+        <label class="checkbox-item"><input type="checkbox" name="skill" value="ทักษะในการสื่อสาร การนำเสนอ และถ่ายทอดความรู้" onchange="limitCheck('skill',3,'skill-count')"> ทักษะในการสื่อสาร การนำเสนอ และถ่ายทอดความรู้</label>
+        <label class="checkbox-item"><input type="checkbox" name="skill" value="ทักษะการเขียนรายงานและสรุปรายงาน" onchange="limitCheck('skill',3,'skill-count')"> ทักษะการเขียนรายงานและสรุปรายงาน</label>
+        <label class="checkbox-item"><input type="checkbox" name="skill" value="ทักษะการเขียนหนังสือราชการ" onchange="limitCheck('skill',3,'skill-count')"> ทักษะการเขียนหนังสือราชการ</label>
+        <label class="checkbox-item"><input type="checkbox" name="skill" value="ทักษะการใช้เครื่องมือและอุปกรณ์ทางวิทยาศาสตร์" onchange="limitCheck('skill',3,'skill-count')"> ทักษะการใช้เครื่องมือและอุปกรณ์ทางวิทยาศาสตร์</label>
+      </div>
+      <div class="field-error" id="err-skill"></div>
+    </div>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div id="sec-competency" style="padding:4px 0">
+      <div style="font-weight:700;font-size:32px;color:#1F4E79;margin-bottom:10px">
+        3. ความต้องการพัฒนาสมรรถนะ <span class="req-star">*</span>
+        <span style="color:#888;font-weight:400">(เลือกได้ไม่เกิน 5 สมรรถนะ)</span>
+        <span class="counter" id="comp-count">เลือกแล้ว 0/5</span>
+      </div>
+      <div class="checkbox-grid">
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="มุ่งผลสัมฤทธิ์" onchange="limitCheck('competency',5,'comp-count')"> มุ่งผลสัมฤทธิ์</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การยึดมั่นในความถูกต้องและจริยธรรม" onchange="limitCheck('competency',5,'comp-count')"> การยึดมั่นในความถูกต้องและจริยธรรม</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="ความเข้าใจในองค์กรและระบบงาน" onchange="limitCheck('competency',5,'comp-count')"> ความเข้าใจในองค์กรและระบบงาน</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การบริการเป็นเลิศ" onchange="limitCheck('competency',5,'comp-count')"> การบริการเป็นเลิศ</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การทำงานเป็นทีม" onchange="limitCheck('competency',5,'comp-count')"> การทำงานเป็นทีม</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การเป็นผู้นำในการเปลี่ยนแปลง" onchange="limitCheck('competency',5,'comp-count')"> การเป็นผู้นำในการเปลี่ยนแปลง</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="ความสามารถในการเป็นผู้นำ" onchange="limitCheck('competency',5,'comp-count')"> ความสามารถในการเป็นผู้นำ</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="ความสามารถในการพัฒนาคน" onchange="limitCheck('competency',5,'comp-count')"> ความสามารถในการพัฒนาคน</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การคิดเชิงกลยุทธ์" onchange="limitCheck('competency',5,'comp-count')"> การคิดเชิงกลยุทธ์</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การกำกับติดตามอย่างสม่ำเสมอ" onchange="limitCheck('competency',5,'comp-count')"> การกำกับติดตามอย่างสม่ำเสมอ</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การแก้ไขปัญหาอย่างมืออาชีพ" onchange="limitCheck('competency',5,'comp-count')"> การแก้ไขปัญหาอย่างมืออาชีพ</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การแก้ไขปัญหาและการดำเนินการเชิงรุก" onchange="limitCheck('competency',5,'comp-count')"> การแก้ไขปัญหาและการดำเนินการเชิงรุก</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การค้นหาและการบริหารจัดการข้อมูล" onchange="limitCheck('competency',5,'comp-count')"> การค้นหาและการบริหารจัดการข้อมูล</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การควบคุมและจัดการสถานการณ์อย่างสร้างสรรค์" onchange="limitCheck('competency',5,'comp-count')"> การควบคุมและจัดการสถานการณ์อย่างสร้างสรรค์</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การคิดวิเคราะห์" onchange="limitCheck('competency',5,'comp-count')"> การคิดวิเคราะห์</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การบริหารความเสี่ยง" onchange="limitCheck('competency',5,'comp-count')"> การบริหารความเสี่ยง</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การบริหารทรัพยากร" onchange="limitCheck('competency',5,'comp-count')"> การบริหารทรัพยากร</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การมุ่งความปลอดภัยและการระวังภัย" onchange="limitCheck('competency',5,'comp-count')"> การมุ่งความปลอดภัยและการระวังภัย</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การยึดมั่นในหลักเกณฑ์" onchange="limitCheck('competency',5,'comp-count')"> การยึดมั่นในหลักเกณฑ์</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การวางแผนและการจัดการ" onchange="limitCheck('competency',5,'comp-count')"> การวางแผนและการจัดการ</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การวิเคราะห์และบูรณาการ" onchange="limitCheck('competency',5,'comp-count')"> การวิเคราะห์และบูรณาการ</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การสร้างให้เกิดการมีส่วนร่วมในทุกภาคส่วน" onchange="limitCheck('competency',5,'comp-count')"> การสร้างให้เกิดการมีส่วนร่วมในทุกภาคส่วน</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การสั่งสมความรู้และความเชี่ยวชาญในสายอาชีพ" onchange="limitCheck('competency',5,'comp-count')"> การสั่งสมความรู้และความเชี่ยวชาญในสายอาชีพ</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="การให้ความรู้และการสร้างสายสัมพันธ์" onchange="limitCheck('competency',5,'comp-count')"> การให้ความรู้และการสร้างสายสัมพันธ์</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="ความเข้าใจผู้อื่นและตอบสนองอย่างสร้างสรรค์" onchange="limitCheck('competency',5,'comp-count')"> ความเข้าใจผู้อื่นและตอบสนองอย่างสร้างสรรค์</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="ความเข้าใจพื้นที่และการเมืองท้องถิ่น" onchange="limitCheck('competency',5,'comp-count')"> ความเข้าใจพื้นที่และการเมืองท้องถิ่น</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="ความคิดสร้างสรรค์" onchange="limitCheck('competency',5,'comp-count')"> ความคิดสร้างสรรค์</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="ความละเอียดรอบคอบและความถูกต้องของงาน" onchange="limitCheck('competency',5,'comp-count')"> ความละเอียดรอบคอบและความถูกต้องของงาน</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="จิตสำนึกและความรับผิดชอบต่อสิ่งแวดล้อม" onchange="limitCheck('competency',5,'comp-count')"> จิตสำนึกและความรับผิดชอบต่อสิ่งแวดล้อม</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="ศิลปะโน้มน้าวจูงใจ" onchange="limitCheck('competency',5,'comp-count')"> ศิลปะโน้มน้าวจูงใจ</label>
+        <label class="checkbox-item"><input type="checkbox" name="competency" value="สร้างสรรค์เพื่อประโยชน์ท้องถิ่น" onchange="limitCheck('competency',5,'comp-count')"> สร้างสรรค์เพื่อประโยชน์ท้องถิ่น</label>
+      </div>
+      <div class="field-error" id="err-competency"></div>
+    </div>
+    </div>
+
+    <div style="margin-bottom:18px" id="sec-devwork">
+      <div style="font-weight:700;font-size:32px;color:#1F4E79;margin-bottom:10px">4. งานที่ต้องการพัฒนา <span class="req-star">*</span> <span style="color:#888;font-weight:400">(ตอบอย่างน้อย 3 งาน)</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <input type="text" id="dev1" placeholder="งานที่ 1">
+        <input type="text" id="dev2" placeholder="งานที่ 2">
+        <input type="text" id="dev3" placeholder="งานที่ 3">
+        <input type="text" id="dev4" placeholder="งานที่ 4 (ถ้ามี)">
+        <input type="text" id="dev5" placeholder="งานที่ 5 (ถ้ามี)">
+      </div>
+      <div class="field-error" id="err-devwork"></div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:12px" id="sec-trainMonth">
+      <label>5. ช่วงเวลาที่สะดวกฝึกอบรม <span class="req-star">*</span></label>
+      <div class="radio-group">
+        <label><input type="radio" name="trainMonth" value="ต.ค.-ธ.ค."> ต.ค.–ธ.ค.</label>
+        <label><input type="radio" name="trainMonth" value="ม.ค.-มี.ค."> ม.ค.–มี.ค.</label>
+        <label><input type="radio" name="trainMonth" value="เม.ย.-มิ.ย."> เม.ย.–มิ.ย.</label>
+        <label><input type="radio" name="trainMonth" value="ก.ค.-ก.ย."> ก.ค.–ก.ย.</label>
+      </div>
+      <div class="field-error" id="err-trainMonth"></div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px" id="sec-trainDur">
+      <label>6. ระยะเวลาฝึกอบรม <span class="req-star">*</span></label>
+      <div class="radio-group">
+        <label><input type="radio" name="trainDur" value="3 ชั่วโมง"> 3 ชั่วโมง</label>
+        <label><input type="radio" name="trainDur" value="6 ชั่วโมง"> 6 ชั่วโมง</label>
+        <label><input type="radio" name="trainDur" value="12 ชั่วโมง"> 12 ชั่วโมง</label>
+        <label><input type="radio" name="trainDur" value="18 ชั่วโมง"> 18 ชั่วโมง</label>
+      </div>
+      <div class="field-error" id="err-trainDur"></div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px" id="sec-trainFreq">
+      <label>7. จัดอบรมปีละ 1 ครั้ง <span class="req-star">*</span></label>
+      <div class="radio-group">
+        <label><input type="radio" name="trainFreq" value="เห็นด้วย"> เห็นด้วย</label>
+        <label><input type="radio" name="trainFreq" value="ไม่เห็นด้วย"> ไม่เห็นด้วย</label>
+      </div>
+      <div class="field-error" id="err-trainFreq"></div>
+    </div>
+    <div>
+      <div style="font-weight:700;font-size:32px;color:#1F4E79;margin-bottom:10px">8. ข้อเสนอแนะต่อการพัฒนาบุคลากร</div>
+      <textarea id="suggest1" placeholder="(ถ้ามี) ระบุข้อเสนอแนะ..."></textarea>
+    </div>
+  </div>
+
+  <!-- ตอนที่ 3 -->
+  <div class="survey-section">
+    <h3>ตอนที่ 3 — ความผูกพันของบุคลากรต่อเทศบาลตำบลสันปูเลย</h3>
+    <div style="background:#fffbea;border:1px solid #f0c040;border-radius:7px;padding:14px 18px;margin-bottom:16px;font-size:32px;color:#7a5c00;">
+      กรุณาประเมินระดับความเห็นของท่านในแต่ละข้อ โดยใช้คะแนน:
+      <strong>5 = มากที่สุด &nbsp;|&nbsp; 4 = มาก &nbsp;|&nbsp; 3 = ปานกลาง &nbsp;|&nbsp; 2 = น้อย &nbsp;|&nbsp; 1 = น้อยที่สุด</strong>
+    </div>
+    <div id="sec-engage"><table class="rating-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;width:52%">ตัวชี้วัด</th>
+          <th>5<br><span style="font-weight:400;font-size:24px">มากที่สุด</span></th>
+          <th>4<br><span style="font-weight:400;font-size:24px">มาก</span></th>
+          <th>3<br><span style="font-weight:400;font-size:24px">ปานกลาง</span></th>
+          <th>2<br><span style="font-weight:400;font-size:24px">น้อย</span></th>
+          <th>1<br><span style="font-weight:400;font-size:24px">น้อยที่สุด</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="sub-header"><td colspan="6">ด้านความผูกพันต่องาน</td></tr>
+        <tr><td>1. รู้สึกมีแรงบันดาลใจและความกระตือรือร้นที่จะทำงานให้สำเร็จ</td><td align="center"><input type="radio" name="e1" value="5"></td><td align="center"><input type="radio" name="e1" value="4"></td><td align="center"><input type="radio" name="e1" value="3"></td><td align="center"><input type="radio" name="e1" value="2"></td><td align="center"><input type="radio" name="e1" value="1"></td></tr>
+        <tr><td>2. ยินดีทุ่มเทพลังกาย พลังใจ และอุทิศเวลาในการทำงานอย่างเต็มความสามารถ</td><td align="center"><input type="radio" name="e2" value="5"></td><td align="center"><input type="radio" name="e2" value="4"></td><td align="center"><input type="radio" name="e2" value="3"></td><td align="center"><input type="radio" name="e2" value="2"></td><td align="center"><input type="radio" name="e2" value="1"></td></tr>
+        <tr><td>3. ช่วง 1 ปีที่ผ่านมา ไม่เคยคิดถึงการลาออกหรือโอนย้ายออกจากเทศบาลตำบลสันปูเลย</td><td align="center"><input type="radio" name="e3" value="5"></td><td align="center"><input type="radio" name="e3" value="4"></td><td align="center"><input type="radio" name="e3" value="3"></td><td align="center"><input type="radio" name="e3" value="2"></td><td align="center"><input type="radio" name="e3" value="1"></td></tr>
+        <tr><td>4. มีความสมดุลระหว่างชีวิตการงานและชีวิตส่วนตัว</td><td align="center"><input type="radio" name="e4" value="5"></td><td align="center"><input type="radio" name="e4" value="4"></td><td align="center"><input type="radio" name="e4" value="3"></td><td align="center"><input type="radio" name="e4" value="2"></td><td align="center"><input type="radio" name="e4" value="1"></td></tr>
+        <tr><td>5. รู้สึกภาคภูมิใจในเทศบาลตำบลสันปูเลย</td><td align="center"><input type="radio" name="e5" value="5"></td><td align="center"><input type="radio" name="e5" value="4"></td><td align="center"><input type="radio" name="e5" value="3"></td><td align="center"><input type="radio" name="e5" value="2"></td><td align="center"><input type="radio" name="e5" value="1"></td></tr>
+        <tr class="sub-header"><td colspan="6">ด้านความผูกพันต่อองค์กร</td></tr>
+        <tr><td>6. สามารถพึ่งพาทีมงานได้เมื่อประสบปัญหาในการทำงาน</td><td align="center"><input type="radio" name="e6" value="5"></td><td align="center"><input type="radio" name="e6" value="4"></td><td align="center"><input type="radio" name="e6" value="3"></td><td align="center"><input type="radio" name="e6" value="2"></td><td align="center"><input type="radio" name="e6" value="1"></td></tr>
+        <tr><td>7. เพื่อนร่วมงานใส่ใจสุขภาพและความเป็นอยู่ของเรา</td><td align="center"><input type="radio" name="e7" value="5"></td><td align="center"><input type="radio" name="e7" value="4"></td><td align="center"><input type="radio" name="e7" value="3"></td><td align="center"><input type="radio" name="e7" value="2"></td><td align="center"><input type="radio" name="e7" value="1"></td></tr>
+        <tr><td>8. หัวหน้าส่งเสริมการเรียนรู้และพัฒนาของตัวเรา</td><td align="center"><input type="radio" name="e8" value="5"></td><td align="center"><input type="radio" name="e8" value="4"></td><td align="center"><input type="radio" name="e8" value="3"></td><td align="center"><input type="radio" name="e8" value="2"></td><td align="center"><input type="radio" name="e8" value="1"></td></tr>
+        <tr><td>9. ผู้บริหารสร้างแรงจูงใจ ความมุ่งมั่น และสภาพแวดล้อมที่ดีให้กับบุคลากร</td><td align="center"><input type="radio" name="e9" value="5"></td><td align="center"><input type="radio" name="e9" value="4"></td><td align="center"><input type="radio" name="e9" value="3"></td><td align="center"><input type="radio" name="e9" value="2"></td><td align="center"><input type="radio" name="e9" value="1"></td></tr>
+        <tr><td>10. พอใจกับสวัสดิการและประโยชน์เกื้อกูลของเทศบาลตำบลสันปูเลย</td><td align="center"><input type="radio" name="e10" value="5"></td><td align="center"><input type="radio" name="e10" value="4"></td><td align="center"><input type="radio" name="e10" value="3"></td><td align="center"><input type="radio" name="e10" value="2"></td><td align="center"><input type="radio" name="e10" value="1"></td></tr>
+      </tbody>
+    </table></div>
+    <div class="field-error" id="err-engage"></div>
+    <div style="margin-top:14px">
+      <div style="font-weight:700;font-size:32px;color:#1F4E79;margin-bottom:10px">ข้อเสนอแนะต่อความผูกพันของบุคลากรต่อองค์กร</div>
+      <textarea id="suggest2" placeholder="(ถ้ามี) ระบุข้อเสนอแนะ..."></textarea>
+    </div>
+  </div>
+
+  <!-- ตอนที่ 4 -->
+  <div class="survey-section">
+    <h3>ตอนที่ 4 — ความพึงพอใจการพัฒนาบุคลากรตามแผนพัฒนาบุคลากร 3 ปีที่ผ่านมา <span class="req-star">*</span></h3>
+    <div class="radio-group" id="sec-satisfaction">
+      <label><input type="radio" name="satisfaction" value="5"> มากที่สุด (5)</label>
+      <label><input type="radio" name="satisfaction" value="4"> มาก (4)</label>
+      <label><input type="radio" name="satisfaction" value="3"> ปานกลาง (3)</label>
+      <label><input type="radio" name="satisfaction" value="2"> น้อย (2)</label>
+      <label><input type="radio" name="satisfaction" value="1"> น้อยที่สุด (1)</label>
+    </div>
+    <div class="field-error" id="err-satisfaction"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="submit-btn" onclick="submitSurvey()">💾 บันทึกแบบสำรวจ</button>
+    <button class="print-btn" id="print-btn" onclick="printSurvey()">🖨️ พิมพ์เอกสาร</button>
+  </div>
+  <div style="font-size:12px;color:#999;margin-top:8px;">* บันทึกแบบสำรวจก่อนจึงจะสามารถพิมพ์ได้</div>
+</div>
+
+<!-- TAB 2: SUMMARY -->
+<div class="tab-content content" id="tab-summary">
+    <div class="print-page-title">ภาพรวมผลสำรวจ — เทศบาลตำบลสันปูเลย ปีงบประมาณ พ.ศ. 2570</div>
+  <div class="print-toolbar no-print">
+    <button onclick="printTab('tab-summary','ภาพรวมผลสำรวจ')" class="tab-print-btn">🖨️ พิมพ์ภาพรวมผลสำรวจ (A4)</button>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val" id="s-total">0</div><div class="kpi-label">ผู้ตอบแบบสำรวจ (คน)</div></div>
+    <div class="kpi"><div class="kpi-val" id="s-male">0</div><div class="kpi-label">เพศชาย</div></div>
+    <div class="kpi"><div class="kpi-val" id="s-female">0</div><div class="kpi-label">เพศหญิง</div></div>
+    <div class="kpi"><div class="kpi-val" id="s-avg-age">—</div><div class="kpi-label">อายุเฉลี่ย (ปี)</div></div>
+    <div class="kpi"><div class="kpi-val" id="s-avg-engage">—</div><div class="kpi-label">ค่าเฉลี่ยความผูกพัน</div><div class="kpi-sub">จากคะแนนเต็ม 5</div></div>
+    <div class="kpi"><div class="kpi-val" id="s-avg-sat">—</div><div class="kpi-label">ค่าเฉลี่ยความพึงพอใจ</div><div class="kpi-sub">จากคะแนนเต็ม 5</div></div>
+  </div>
+
+  <!-- สรุปประเภทบุคลากร -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">👥 สรุปจำนวนบุคลากรแยกตามประเภท</div>
+    <div class="kpi-row" style="margin-bottom:0" id="kpi-stafftype-row">
+      <div class="kpi" style="border-left:5px solid #1F4E79"><div class="kpi-val" id="kpi-st1">0</div><div class="kpi-label">ข้าราชการ/พนักงานส่วนท้องถิ่น</div></div>
+      <div class="kpi" style="border-left:5px solid #2E75B6"><div class="kpi-val" id="kpi-st2">0</div><div class="kpi-label">ข้าราชการ/พนักงานครู</div></div>
+      <div class="kpi" style="border-left:5px solid #1baf7a"><div class="kpi-val" id="kpi-st3">0</div><div class="kpi-label">ลูกจ้างประจำ</div></div>
+      <div class="kpi" style="border-left:5px solid #eda100"><div class="kpi-val" id="kpi-st4">0</div><div class="kpi-label">พนักงานจ้าง</div></div>
+    </div>
+    <div style="margin-top:18px" id="stafftype-table-wrap">
+      <table style="width:100%;border-collapse:collapse;font-size:28px" id="stafftype-table">
+        <thead>
+          <tr style="background:#1F4E79;color:white">
+            <th style="padding:10px 14px;text-align:left;border:1px solid #2E75B6">ประเภทบุคลากร</th>
+            <th style="padding:10px 14px;text-align:center;border:1px solid #2E75B6;width:120px">จำนวน (คน)</th>
+            <th style="padding:10px 14px;text-align:center;border:1px solid #2E75B6;width:120px">ร้อยละ (%)</th>
+            <th style="padding:10px 14px;text-align:left;border:1px solid #2E75B6">สัดส่วน</th>
+          </tr>
+        </thead>
+        <tbody id="stafftype-tbody">
+          <tr><td colspan="4" style="text-align:center;color:#aaa;padding:20px">ยังไม่มีข้อมูล</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-title">สัดส่วนเพศ</div><div class="chart-wrap" style="height:200px"><canvas id="chartGender" role="img" aria-label="สัดส่วนเพศ"></canvas></div></div>
+    <div class="card"><div class="card-title">ช่วงอายุ</div><div class="chart-wrap" style="height:200px"><canvas id="chartAge" role="img" aria-label="ช่วงอายุ"></canvas></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-title">ประเภทบุคลากร</div><div class="chart-wrap" style="height:220px"><canvas id="chartStaff" role="img" aria-label="ประเภทบุคลากร"></canvas></div></div>
+    <div class="card"><div class="card-title">ระดับการศึกษา</div><div class="chart-wrap" style="height:220px"><canvas id="chartEdu" role="img" aria-label="การศึกษา"></canvas></div></div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">📋 ประเภทตำแหน่ง (บริหาร / อำนวยการ / วิชาการ / ทั่วไป / ครู)</div>
+    <div class="chart-wrap" style="height:240px"><canvas id="chartStaffCat" role="img" aria-label="ประเภทตำแหน่ง"></canvas></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-title">ช่วงเวลาฝึกอบรมที่สะดวก</div><div class="chart-wrap" style="height:180px"><canvas id="chartMonth" role="img" aria-label="ช่วงเวลา"></canvas></div></div>
+    <div class="card"><div class="card-title">ระยะเวลาฝึกอบรม</div><div class="chart-wrap" style="height:180px"><canvas id="chartDur" role="img" aria-label="ระยะเวลา"></canvas></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">ข้อ 7 — ควรจัดฝึกอบรมปีละ 1 ครั้ง</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chartFreq" role="img" aria-label="ควรจัดอบรมปีละ 1 ครั้ง"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">ข้อ 7 — สถิติสรุป</div>
+      <div id="freq-stats" style="padding:10px 0">
+        <div class="empty-state">ยังไม่มีข้อมูล</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: DEVELOPMENT -->
+<div class="tab-content content" id="tab-development">
+    <div class="print-page-title">สรุปความต้องการพัฒนาบุคลากร — เทศบาลตำบลสันปูเลย ปีงบประมาณ พ.ศ. 2570</div>
+  <div class="print-toolbar no-print">
+    <button onclick="printTab('tab-development','ความต้องการพัฒนา')" class="tab-print-btn">🖨️ พิมพ์ความต้องการพัฒนา (A4)</button>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-title">🏆 ความรู้ที่ต้องการพัฒนามากที่สุด (Top 5)</div><div id="top-knowledge"><div class="empty-state">ยังไม่มีข้อมูล</div></div></div>
+    <div class="card"><div class="card-title">🏆 ทักษะที่ต้องการพัฒนามากที่สุด (Top 5)</div><div id="top-skill"><div class="empty-state">ยังไม่มีข้อมูล</div></div></div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title">🏆 สมรรถนะที่ต้องการพัฒนา (Top 8)</div>
+    <div class="chart-wrap" style="height:260px"><canvas id="chartComp" role="img" aria-label="สมรรถนะ"></canvas></div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+      <span>📝 งานที่ต้องการพัฒนา — รวบรวมทุกรายการ</span>
+      <button onclick="printDevWork()" style="background:#1F4E79;color:white;border:none;padding:8px 20px;border-radius:6px;font-size:20px;font-weight:700;cursor:pointer;font-family:inherit">🖨️ พิมพ์</button>
+    </div>
+    <div id="devwork-summary"><div class="empty-state">ยังไม่มีข้อมูล</div></div>
+  </div>
+</div>
+
+<!-- TAB 4: ENGAGEMENT -->
+<div class="tab-content content" id="tab-engagement">
+    <div class="print-page-title">สรุปความผูกพันบุคลากร — เทศบาลตำบลสันปูเลย ปีงบประมาณ พ.ศ. 2570</div>
+  <div class="print-toolbar no-print">
+    <button onclick="printTab('tab-engagement','ความผูกพัน')" class="tab-print-btn">🖨️ พิมพ์ความผูกพัน (A4)</button>
+  </div>
+  <div class="grid2" style="margin-bottom:0">
+    <div class="card satisfaction-big">
+      <div class="card-title">ความพึงพอใจการพัฒนาบุคลากร 3 ปีที่ผ่านมา</div>
+      <div class="satisfaction-score" id="sat-score">—</div>
+      <div class="satisfaction-label">คะแนนเฉลี่ย (จาก 5)</div>
+      <div class="satisfaction-stars" id="sat-stars">☆☆☆☆☆</div>
+    </div>
+    <div class="card">
+      <div class="card-title">ระดับความพึงพอใจ (การกระจาย)</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chartSat" role="img" aria-label="ความพึงพอใจ"></canvas></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <div class="card-title">📊 คะแนนความผูกพันรายตัวชี้วัด</div>
+    <table class="engagement-table">
+      <thead><tr><th style="text-align:left;width:50%">ตัวชี้วัด</th><th>ค่าเฉลี่ย</th><th style="width:200px">แผนภูมิ</th><th>จำนวน</th></tr></thead>
+      <tbody id="engageBody"><tr><td colspan="4" style="text-align:center;color:#999;padding:30px">ยังไม่มีข้อมูล</td></tr></tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <div class="card-title">ความผูกพันด้านงาน vs ด้านองค์กร</div>
+    <div class="chart-wrap" style="height:260px"><canvas id="chartRadar" role="img" aria-label="Radar ความผูกพัน"></canvas></div>
+  </div>
+</div>
+
+<script>
+const ENGAGE_LABELS = [
+  'แรงบันดาลใจในการทำงาน','ทุ่มเทพลังกายพลังใจ','ไม่คิดลาออก/โอนย้าย',
+  'สมดุลชีวิต-การงาน','ภาคภูมิใจในองค์กร','พึ่งพาทีมงานได้',
+  'เพื่อนใส่ใจสุขภาพ','หัวหน้าส่งเสริมการพัฒนา','ผู้บริหารสร้างแรงจูงใจ','พอใจสวัสดิการ'
+];
+let responses = [];
+let charts = {};
+let lastRecord = null;
+
+
+function printTab(tabId, title) {
+  if (tabId === 'tab-records') renderRecords();
+
+  const el = document.getElementById(tabId);
+  if (!el) return;
+
+  // Snapshot canvas charts as images before opening new window
+  const canvasMap = {};
+  el.querySelectorAll('canvas').forEach(function(cv) {
+    try { canvasMap[cv.id] = cv.toDataURL('image/png'); } catch(e) {}
+  });
+
+  // Clone the tab content
+  const clone = el.cloneNode(true);
+
+  // Replace canvas elements with img snapshots
+  clone.querySelectorAll('canvas').forEach(function(cv) {
+    const img = document.createElement('img');
+    img.src = canvasMap[cv.id] || '';
+    img.style.cssText = 'width:100%;height:' + cv.style.height || '200px';
+    img.style.maxHeight = '220px';
+    img.style.objectFit = 'contain';
+    cv.parentNode.replaceChild(img, cv);
+  });
+
+  // Remove no-print toolbar and error divs
+  clone.querySelectorAll('.no-print, .field-error, .print-toolbar').forEach(function(e){ e.remove(); });
+
+  // Show the page title
+  const ptitle = clone.querySelector('.print-page-title');
+  if (ptitle) ptitle.style.display = 'block';
+
+  const html = clone.innerHTML;
+
+  const win = window.open('', '_blank', 'width=900,height=750');
+  win.document.write(`<!DOCTYPE html><html lang="th"><head>
+<meta charset="UTF-8">
+<title>${title} — เทศบาลตำบลสันปูเลย 2570</title>
+<style>
+  @page { size: A4; margin: 12mm 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sarabun','TH Sarabun New',Arial,sans-serif; font-size: 13px; color: #222; background: white; }
+  .print-page-title { display: block; text-align: center; font-size: 16px; font-weight: 700; color: #1F4E79; margin-bottom: 8mm; padding-bottom: 3mm; border-bottom: 2px solid #1F4E79; }
+  .content { padding: 0; max-width: 100%; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-bottom: 5mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; margin-bottom: 5mm; }
+  .card { background: white; border: 1px solid #ccc; border-radius: 4px; padding: 8px; margin-bottom: 4mm; break-inside: avoid; }
+  .card-title { font-size: 12px; font-weight: 700; color: #1F4E79; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid #ddd; }
+  .kpi-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; margin-bottom: 5mm; }
+  .kpi { background: white; border: 1px solid #ccc; border-radius: 4px; padding: 8px; text-align: center; break-inside: avoid; }
+  .kpi-val { font-size: 20px; font-weight: 700; color: #1F4E79; line-height: 1; }
+  .kpi-label { font-size: 9px; color: #555; margin-top: 4px; font-weight: 500; }
+  .kpi-sub { font-size: 8px; color: #2E75B6; margin-top: 2px; font-weight: 600; }
+  .chart-wrap img { width: 100%; max-height: 180px; object-fit: contain; }
+  .top-item { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 11px; }
+  .top-rank { font-size: 13px; font-weight: 700; color: #2E75B6; width: 20px; flex-shrink: 0; }
+  .top-text { flex: 1; color: #222; font-size: 11px; }
+  .top-count { font-weight: 700; color: #1F4E79; font-size: 10px; background: #D6E4F0; padding: 1px 6px; border-radius: 8px; }
+  .satisfaction-big { text-align: center; padding: 10px; }
+  .satisfaction-score { font-size: 32px; font-weight: 700; color: #1F4E79; }
+  .satisfaction-label { font-size: 11px; color: #666; }
+  .satisfaction-stars { font-size: 18px; color: #F4B942; }
+  .engagement-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .engagement-table th { background: #2E75B6; color: white; padding: 5px 6px; text-align: center; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .engagement-table td { padding: 4px 6px; border-bottom: 1px solid #eee; font-size: 10px; }
+  .engagement-table tr:nth-child(even) td { background: #f8faff; }
+  .score-bar { height: 6px; border-radius: 3px; background: #e0e4ef; }
+  .score-fill { height: 100%; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table { border-collapse: collapse; width: 100%; font-size: 10px; }
+  th, td { border: 1px solid #ddd; padding: 4px 6px; }
+  th { background: #1F4E79; color: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  tr:nth-child(even) td { background: #f8faff; }
+  #freq-stats { font-size: 11px; }
+  .score-fill[style] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  img { max-width: 100%; }
+  .empty-state { text-align: center; color: #aaa; font-size: 12px; padding: 10px; }
+  /* records list */
+  #records-list > div { border: 1px solid #ddd; border-radius: 4px; padding: 8px 10px; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; font-size: 11px; }
+</style>
+</head><body>
+${html}
+<script>window.onload = function(){ window.print(); };<\/script>
+</body></html>`);
+  win.document.close();
+}
+
+function autoSelectAgeRange(val) {
+  const age = parseInt(val);
+  if (isNaN(age) || age < 1) return;
+  let range = '';
+  if (age < 24)       range = 'ต่ำกว่า 24';
+  else if (age <= 29) range = '25-29';
+  else if (age <= 34) range = '30-34';
+  else if (age <= 39) range = '35-39';
+  else if (age <= 44) range = '40-44';
+  else if (age <= 49) range = '45-49';
+  else if (age <= 54) range = '50-54';
+  else                range = '55+';
+  document.querySelectorAll('input[name="age"]').forEach(function(el) {
+    el.checked = el.value === range;
+  });
+  // clear error if previously flagged
+  const err = document.getElementById('err-age');
+  const sec = document.getElementById('sec-age');
+  if (err) { err.textContent = ''; err.style.display = 'none'; }
+  if (sec) sec.classList.remove('error-highlight');
+}
+
+function syncAgeExact(radio) {
+  // ถ้าผู้ใช้เลือกช่วงอายุเอง แต่ช่องอายุว่างอยู่ ไม่บังคับเติม
+  // แต่ถ้าช่องอายุมีค่าแล้วไม่ตรงช่วง ให้เคลียร์ช่องอายุ
+  const ageEl = document.getElementById('age-exact');
+  if (!ageEl || !ageEl.value) return;
+  const age = parseInt(ageEl.value);
+  if (isNaN(age)) return;
+  let expected = '';
+  if (age < 24)       expected = 'ต่ำกว่า 24';
+  else if (age <= 29) expected = '25-29';
+  else if (age <= 34) expected = '30-34';
+  else if (age <= 39) expected = '35-39';
+  else if (age <= 44) expected = '40-44';
+  else if (age <= 49) expected = '45-49';
+  else if (age <= 54) expected = '50-54';
+  else                expected = '55+';
+  if (radio.value !== expected) {
+    ageEl.value = '';
+  }
+}
+
+function toggleStaffCat(val) {
+  const show = val === 'ข้าราชการ/พนักงานส่วนท้องถิ่น' || val === 'ข้าราชการ/พนักงานครู';
+  const row = document.getElementById('row-staffCat');
+  row.style.display = show ? 'block' : 'none';
+  if (!show) {
+    document.querySelectorAll('input[name=staffCat]').forEach(el => el.checked = false);
+    const errEl = document.getElementById('err-staffCat');
+    if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+    const secEl = document.getElementById('sec-staffCat');
+    if (secEl) secEl.classList.remove('error-highlight');
+  } else if (val === 'ข้าราชการ/พนักงานครู') {
+    // เลือก "ข้าราชการ/พนักงานครู" ใน 1.6 อัตโนมัติ
+    document.querySelectorAll('input[name=staffCat]').forEach(el => {
+      el.checked = el.value === 'ข้าราชการ/พนักงานครู';
+    });
+    const errEl = document.getElementById('err-staffCat');
+    if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+    const secEl = document.getElementById('sec-staffCat');
+    if (secEl) secEl.classList.remove('error-highlight');
+  } else {
+    // ข้าราชการ/พนักงานส่วนท้องถิ่น — ล้างค่าเดิมถ้าเคยถูก auto-set มาจาก ครู
+    const current = document.querySelector('input[name=staffCat]:checked');
+    if (current && current.value === 'ข้าราชการ/พนักงานครู') {
+      current.checked = false;
+    }
+  }
+}
+
+function limitCheck(name, max, counterId) {
+  const boxes = document.querySelectorAll(`input[name="${name}"]`);
+  const checked = Array.from(boxes).filter(b => b.checked);
+  if (checked.length > max) {
+    event.target.checked = false;
+    return;
+  }
+  document.getElementById(counterId).textContent = `เลือกแล้ว ${Math.min(checked.length,max)}/${max}`;
+}
+function getVal(name) { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; }
+function getVals(name) { return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(e => e.value); }
+
+function setError(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+function clearAllErrors() {
+  document.querySelectorAll('.field-error').forEach(el => { el.textContent = ''; el.style.display = 'none'; });
+  document.querySelectorAll('.error-highlight').forEach(el => el.classList.remove('error-highlight'));
+}
+function markError(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('error-highlight');
+}
+
+function submitSurvey() {
+  clearAllErrors();
+  let firstErrorId = null;
+  let hasError = false;
+
+  function fail(errId, sectionId, msg) {
+    setError(errId, '⚠ ' + msg);
+    markError(sectionId || errId);
+    if (!firstErrorId) firstErrorId = errId;
+    hasError = true;
+  }
+
+  // ตอนที่ 1
+  if (!getVal('gender'))    fail('err-gender',    'sec-gender',    'กรุณาเลือกเพศ');
+  if (!getVal('age'))       fail('err-age',        'sec-age',       'กรุณาเลือกช่วงอายุ');
+  if (!getVal('edu'))       fail('err-edu',        'sec-edu',       'กรุณาเลือกระดับการศึกษา');
+  if (!getVal('staffType')) fail('err-staffType',  'sec-staffType', 'กรุณาเลือกประเภทบุคลากร');
+  const staffTypeSel = getVal('staffType');
+  const needsStaffCat = staffTypeSel === 'ข้าราชการ/พนักงานส่วนท้องถิ่น' || staffTypeSel === 'ข้าราชการ/พนักงานครู';
+  if (needsStaffCat && !getVal('staffCat')) fail('err-staffCat', 'sec-staffCat', 'กรุณาเลือกประเภท (บริหาร/อำนวยการ/วิชาการ ฯลฯ)');
+  const jobLine = document.getElementById('job-line').value.trim();
+
+  // ตอนที่ 2 ข้อ 1-3
+  const knowledge   = getVals('knowledge');
+  const skill       = getVals('skill');
+  const competency  = getVals('competency');
+  if (knowledge.length < 1)   fail('err-knowledge',  'sec-knowledge',  'กรุณาเลือกความรู้ที่ต้องการพัฒนาอย่างน้อย 1 รายการ');
+  if (skill.length < 1)       fail('err-skill',      'sec-skill',      'กรุณาเลือกทักษะที่ต้องการพัฒนาอย่างน้อย 1 รายการ');
+  if (competency.length < 1)  fail('err-competency', 'sec-competency', 'กรุณาเลือกสมรรถนะที่ต้องการพัฒนาอย่างน้อย 1 รายการ');
+
+  // ตอนที่ 2 ข้อ 4 — ต้องกรอกอย่างน้อย 3 งาน
+  const devWork = [1,2,3,4,5].map(i => document.getElementById('dev' + i).value.trim()).filter(Boolean);
+  if (devWork.length < 3)  fail('err-devwork', 'sec-devwork', 'กรุณาระบุงานที่ต้องการพัฒนาอย่างน้อย 3 งาน');
+
+  // ตอนที่ 2 ข้อ 5-7
+  if (!getVal('trainMonth')) fail('err-trainMonth', 'sec-trainMonth', 'กรุณาเลือกช่วงเวลาที่สะดวกฝึกอบรม');
+  if (!getVal('trainDur'))   fail('err-trainDur',   'sec-trainDur',   'กรุณาเลือกระยะเวลาฝึกอบรม');
+  if (!getVal('trainFreq'))  fail('err-trainFreq',  'sec-trainFreq',  'กรุณาเลือกความเห็นเกี่ยวกับการจัดอบรมปีละ 1 ครั้ง');
+
+  // ตอนที่ 3 — ต้องเลือกทุกข้อ (e1–e10)
+  const engScores = {};
+  for (let i = 1; i <= 10; i++) {
+    const v = getVal('e' + i);
+    engScores['e' + i] = v ? parseInt(v) : null;
+    if (!v) fail('err-engage', 'sec-engage', 'กรุณาประเมินความผูกพันให้ครบทุกข้อ (ข้อ 1–10)');
+  }
+
+  // ตอนที่ 4
+  if (!getVal('satisfaction')) fail('err-satisfaction', 'sec-satisfaction', 'กรุณาเลือกระดับความพึงพอใจ');
+
+  if (hasError) {
+    const el = document.getElementById(firstErrorId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // บันทึก
+  const ageExact = document.getElementById('age-exact').value;
+  const sat = getVal('satisfaction');
+  const record = {
+    ts: new Date().toLocaleString('th-TH'),
+    gender: getVal('gender'), age: getVal('age'),
+    ageExact: ageExact ? parseInt(ageExact) : null,
+    edu: getVal('edu'), staffType: getVal('staffType'),
+    staffCat: getVal('staffCat'),
+    jobLine,
+    knowledge, skill, competency,
+    devWork,
+    trainMonth: getVal('trainMonth'),
+    trainDur: getVal('trainDur'),
+    trainFreq: getVal('trainFreq'),
+    suggest1: document.getElementById('suggest1').value,
+    suggest2: document.getElementById('suggest2').value,
+    engagement: engScores,
+    satisfaction: sat ? parseInt(sat) : null
+  };
+  responses.push(record);
+  lastRecord = record;
+  updateDashboard();
+  document.getElementById('print-btn').style.display = 'inline-block';
+  renderRecords();
+  showToast();
+  resetForm();
+}
+
+function resetForm() {
+  document.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(el => el.checked = false);
+  document.querySelectorAll('input[type=text], input[type=number], textarea').forEach(el => el.value = '');
+  ['know-count','skill-count','comp-count'].forEach(id => {
+    document.getElementById(id).textContent = id.includes('comp') ? 'เลือกแล้ว 0/5' : 'เลือกแล้ว 0/3';
+  });
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+function printSurvey() {
+  if (!lastRecord) { alert('กรุณาบันทึกแบบสำรวจก่อน'); return; }
+  const r = lastRecord;
+
+  // helper: checked mark
+  const chk = (cond) => cond ? '<strong>✓</strong>' : '□';
+  const dot = (cond) => cond ? '<strong>✓</strong>' : '□';
+
+  // ข้อ 1.6 แสดงเฉพาะถ้าเลือก staffType ที่ต้องการ
+  const needCat = r.staffType === 'ข้าราชการ/พนักงานส่วนท้องถิ่น' || r.staffType === 'ข้าราชการ/พนักงานครู';
+  const catRow = needCat ? `
+    <tr><td style="width:35%;padding:4px 8px;border:1px solid #ccc;color:#555;font-size:11px">1.6 ประเภท</td>
+    <td style="padding:4px 8px;border:1px solid #ccc;font-size:11px">
+      ${['บริหารท้องถิ่น','อำนวยการท้องถิ่น','วิชาการ','ทั่วไป','ข้าราชการ/พนักงานครู'].map(v=>`${dot(r.staffCat===v)} ${v}`).join(' &nbsp; ')}
+    </td></tr>` : '';
+
+  // engagement rows
+  const elabels = [
+    '1. รู้สึกมีแรงบันดาลใจและความกระตือรือร้นที่จะทำงานให้สำเร็จ',
+    '2. ยินดีทุ่มเทพลังกาย พลังใจ และอุทิศเวลาในการทำงานอย่างเต็มความสามารถ',
+    '3. ช่วง 1 ปีที่ผ่านมา ไม่เคยคิดถึงการลาออกหรือโอนย้ายออกจากเทศบาลฯ',
+    '4. มีความสมดุลระหว่างชีวิตการงานและชีวิตส่วนตัว',
+    '5. รู้สึกภาคภูมิใจในเทศบาลตำบลสันปูเลย',
+    '6. สามารถพึ่งพาทีมงานได้เมื่อประสบปัญหาในการทำงาน',
+    '7. เพื่อนร่วมงานใส่ใจสุขภาพและความเป็นอยู่ของเรา',
+    '8. หัวหน้าส่งเสริมการเรียนรู้และพัฒนาของตัวเรา',
+    '9. ผู้บริหารสร้างแรงจูงใจ ความมุ่งมั่น และสภาพแวดล้อมที่ดีให้กับบุคลากร',
+    '10. พอใจกับสวัสดิการและประโยชน์เกื้อกูลของเทศบาลตำบลสันปูเลย'
+  ];
+  const engGroup = (from, to, title) =>
+    `<tr style="background:#D6E4F0"><td colspan="7" style="padding:4px 8px;font-weight:700;color:#1F4E79;font-size:11px;border:1px solid #ccc">${title}</td></tr>` +
+    elabels.slice(from,to).map((lbl,i)=>{
+      const sc = r.engagement['e'+(from+i+1)];
+      return `<tr style="background:${(from+i)%2===0?'#f9fbff':'#fff'}">
+        <td style="padding:4px 8px;border:1px solid #eee;font-size:10.5px">${lbl}</td>
+        ${[5,4,3,2,1].map(v=>`<td style="text-align:center;border:1px solid #eee;font-size:13px">${sc===v?'✓':''}</td>`).join('')}
+      </tr>`;
+    }).join('');
+
+  const satLabel = {5:'มากที่สุด',4:'มาก',3:'ปานกลาง',2:'น้อย',1:'น้อยที่สุด'}[r.satisfaction]||'—';
+
+  const html = `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">
+<title>แบบสำรวจพัฒนาบุคลากร — เทศบาลตำบลสันปูเลย 2570</title>
+<style>
+  @page { size: A4; margin: 10mm 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sarabun','TH Sarabun New',Arial,sans-serif; font-size: 11px; color: #222; line-height: 1.45; }
+  h1 { font-size: 14px; color: #1F4E79; text-align: center; margin-bottom: 1mm; }
+  .sub { font-size: 11px; color: #444; text-align: center; margin-bottom: 1mm; }
+  .inst { font-size: 10px; color: #333; background: #EEF4FB; border: 1px solid #2E75B6; border-radius: 4px; padding: 4px 8px; margin-bottom: 3mm; }
+  .sec-title { font-size: 12px; font-weight: 700; color: white; background: #1F4E79; padding: 4px 8px; margin: 3mm 0 1.5mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  td, th { border: 1px solid #ccc; padding: 3px 6px; vertical-align: top; }
+  th { background: #1F4E79; color: white; text-align: center; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .row-label { color: #555; width: 32%; font-size: 10.5px; }
+  .chk-row { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 10.5px; margin: 1px 0; }
+  .chk-row span { white-space: nowrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-bottom: 2mm; }
+  .field-box { border: 1px solid #ccc; padding: 3px 6px; border-radius: 2px; min-height: 7mm; font-size: 10.5px; }
+  .divider { border: none; border-top: 1px solid #ccc; margin: 2mm 0; }
+  .footer { text-align: center; font-size: 10px; color: #888; margin-top: 3mm; border-top: 1px solid #eee; padding-top: 2mm; }
+  .sub-hdr td { background: #D6E4F0; font-weight: 700; color: #1F4E79; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pg-break { page-break-before: always; }
+</style></head><body>
+
+<!-- หน้า 1 -->
+<h1>แบบสำรวจความต้องการพัฒนาบุคลากรและความผูกพัน</h1>
+<div class="sub">เทศบาลตำบลสันปูเลย &nbsp; ประจำปีงบประมาณ พ.ศ. 2570 &nbsp;&nbsp; วันที่บันทึก: ${r.ts}</div>
+<div class="inst"><strong>คำชี้แจง :</strong> แบบสำรวจนี้มีวัตถุประสงค์เพื่อพัฒนาบุคลากรและสร้างความผูกพันต่อองค์กรปกครองส่วนท้องถิ่น โปรดทำเครื่องหมาย ✓ ลงในช่องที่ตรงกับความเห็นของท่าน</div>
+
+<div class="sec-title">ตอนที่ 1 — ข้อมูลทั่วไป</div>
+<table style="margin-bottom:2mm">
+  <tr>
+    <td class="row-label">1.1 เพศ</td>
+    <td>${dot(r.gender==='ชาย')} ชาย &nbsp;&nbsp; ${dot(r.gender==='หญิง')} หญิง</td>
+    <td class="row-label" style="width:20%">1.2 อายุ</td>
+    <td style="width:15%">${r.ageExact||'—'} ปี</td>
+  </tr>
+  <tr>
+    <td class="row-label">1.3 ช่วงอายุ</td>
+    <td colspan="3"><div class="chk-row">
+      ${['ต่ำกว่า 24','25-29','30-34','35-39','40-44','45-49','50-54','55+'].map(v=>`<span>${dot(r.age===v)} ${v==='55+'?'55 ปีขึ้นไป':v+' ปี'}</span>`).join('')}
+    </div></td>
+  </tr>
+  <tr>
+    <td class="row-label">1.4 การศึกษา</td>
+    <td colspan="3"><div class="chk-row">
+      ${['ต่ำกว่า ปวช.','ปวช.','ปวส.','ป.ตรี','ป.โท','ป.เอก'].map(v=>`<span>${dot(r.edu===v)} ${v}</span>`).join('')}
+    </div></td>
+  </tr>
+  <tr>
+    <td class="row-label">1.5 ประเภทบุคลากร</td>
+    <td colspan="3"><div class="chk-row">
+      ${['ข้าราชการ/พนักงานส่วนท้องถิ่น','ข้าราชการ/พนักงานครู','ลูกจ้างประจำ','พนักงานจ้าง'].map(v=>`<span>${dot(r.staffType===v)} ${v}</span>`).join('')}
+    </div></td>
+  </tr>
+  ${catRow ? `<tr><td class="row-label">1.6 ประเภท</td><td colspan="3"><div class="chk-row">
+    ${['บริหารท้องถิ่น','อำนวยการท้องถิ่น','วิชาการ','ทั่วไป','ข้าราชการ/พนักงานครู'].map(v=>`<span>${dot(r.staffCat===v)} ${v}</span>`).join('')}
+  </div></td></tr>` : ''}
+  <tr>
+    <td class="row-label">1.7 สายงาน</td>
+    <td colspan="3">${r.jobLine||'—'}</td>
+  </tr>
+</table>
+
+<div class="sec-title">ตอนที่ 2 — ความต้องการพัฒนาบุคลากร</div>
+
+<div style="font-weight:700;font-size:11px;margin-bottom:1mm">1. ความรู้ที่ต้องการพัฒนา (เลือกได้ไม่เกิน 3)</div>
+<div class="chk-row" style="margin-bottom:2mm">
+  ${['ความรู้ที่จำเป็นในงาน','ความรู้เรื่องกฎหมาย','ความรู้เรื่องเศรษฐกิจพอเพียง','ความรู้ทั่วไปเรื่องชุมชน','ความรู้เรื่องการจัดการความรู้','ความรู้เรื่องการจัดทำแผนปฏิบัติการและแผนยุทธศาสตร์','ความรู้เรื่องการติดตามและประเมินผล','ความรู้เรื่องระบบการจัดการองค์กร','ความรู้เรื่องการวิเคราะห์ผลกระทบต่างๆ เช่น ผลกระทบสิ่งแวดล้อม','ความรู้เรื่องการทำงบการเงิน และงบประมาณ','ความรู้เรื่องระบบบริหารงานการคลัง','ความรู้เรื่องการบริหารความเสี่ยง','ความรู้เรื่องบัญชีและระบบบัญชี','ความรู้เรื่องจัดซื้อจัดจ้างและกฎระเบียบพัสดุ','ความรู้เรื่องการบริหารทรัพยากรบุคคล','ความรู้เรื่องการพัฒนาบุคลากร','ความรู้เรื่องงานธุรการและงานสารบรรณ','ความรู้เรื่องสถานการณ์ภายนอกและผลกระทบต่อเศรษฐกิจและสังคมพื้นที่','ความรู้เรื่องสื่อสารสาธารณะ','ความรู้เรื่องการบริหารจัดการ Hardware Software และ Network','ความรู้เรื่องบรรณารักษ์'].map(v=>`<span>${chk(r.knowledge.includes(v))} ${v}</span>`).join('')}
+</div>
+
+<div style="font-weight:700;font-size:11px;margin-bottom:1mm">2. ทักษะที่ต้องการพัฒนา (เลือกได้ไม่เกิน 3)</div>
+<div class="chk-row" style="margin-bottom:2mm">
+  ${['ทักษะการบริหารข้อมูล','ทักษะการใช้คอมพิวเตอร์','ทักษะการประสานงาน','ทักษะการสืบสวน','ทักษะการบริหารโครงการ','ทักษะในการสื่อสาร การนำเสนอ และถ่ายทอดความรู้','ทักษะการเขียนรายงานและสรุปรายงาน','ทักษะการเขียนหนังสือราชการ','ทักษะการใช้เครื่องมือและอุปกรณ์ทางวิทยาศาสตร์'].map(v=>`<span>${chk(r.skill.includes(v))} ${v}</span>`).join('')}
+</div>
+
+<div style="font-weight:700;font-size:11px;margin-bottom:1mm">3. สมรรถนะที่ต้องการพัฒนา (เลือกได้ไม่เกิน 5)</div>
+<div class="chk-row" style="margin-bottom:2mm">
+  ${['มุ่งผลสัมฤทธิ์','การยึดมั่นในความถูกต้องและจริยธรรม','ความเข้าใจในองค์กรและระบบงาน','การบริการเป็นเลิศ','การทำงานเป็นทีม','การเป็นผู้นำในการเปลี่ยนแปลง','ความสามารถในการเป็นผู้นำ','ความสามารถในการพัฒนาคน','การคิดเชิงกลยุทธ์','การกำกับติดตามอย่างสม่ำเสมอ','การแก้ไขปัญหาอย่างมืออาชีพ','การแก้ไขปัญหาและการดำเนินการเชิงรุก','การค้นหาและการบริหารจัดการข้อมูล','การควบคุมและจัดการสถานการณ์อย่างสร้างสรรค์','การคิดวิเคราะห์','การบริหารความเสี่ยง','การบริหารทรัพยากร','การมุ่งความปลอดภัยและการระวังภัย','การยึดมั่นในหลักเกณฑ์','การวางแผนและการจัดการ','การวิเคราะห์และบูรณาการ','การสร้างให้เกิดการมีส่วนร่วมในทุกภาคส่วน','การสั่งสมความรู้และความเชี่ยวชาญในสายอาชีพ','การให้ความรู้และการสร้างสายสัมพันธ์','ความเข้าใจผู้อื่นและตอบสนองอย่างสร้างสรรค์','ความเข้าใจพื้นที่และการเมืองท้องถิ่น','ความคิดสร้างสรรค์','ความละเอียดรอบคอบและความถูกต้องของงาน','จิตสำนึกและความรับผิดชอบต่อสิ่งแวดล้อม','ศิลปะโน้มน้าวจูงใจ','สร้างสรรค์เพื่อประโยชน์ท้องถิ่น'].map(v=>`<span>${chk(r.competency.includes(v))} ${v}</span>`).join('')}
+</div>
+
+<div style="font-weight:700;font-size:11px;margin-bottom:1mm">4. งานที่ต้องการพัฒนา (อย่างน้อย 3 งาน)</div>
+<div class="grid2" style="margin-bottom:2mm">
+  ${r.devWork.map((w,i)=>`<div class="field-box">${i+1}) ${w}</div>`).join('')}
+</div>
+
+<table style="margin-bottom:2mm">
+  <tr>
+    <td class="row-label">5. ช่วงเวลาสะดวก</td>
+    <td><div class="chk-row">${['ต.ค.-ธ.ค.','ม.ค.-มี.ค.','เม.ย.-มิ.ย.','ก.ค.-ก.ย.'].map(v=>`<span>${dot(r.trainMonth===v)} ${v}</span>`).join('')}</div></td>
+    <td class="row-label" style="width:22%">6. ระยะเวลาฝึกอบรม</td>
+    <td><div class="chk-row">${['3 ชั่วโมง','6 ชั่วโมง','12 ชั่วโมง','18 ชั่วโมง'].map(v=>`<span>${dot(r.trainDur===v)} ${v}</span>`).join('')}</div></td>
+  </tr>
+  <tr>
+    <td class="row-label">7. จัดอบรมปีละ 1 ครั้ง</td>
+    <td colspan="3">${dot(r.trainFreq==='เห็นด้วย')} เห็นด้วย &nbsp;&nbsp; ${dot(r.trainFreq==='ไม่เห็นด้วย')} ไม่เห็นด้วย</td>
+  </tr>
+</table>
+${r.suggest1 ? `<div style="font-size:10.5px;margin-bottom:2mm"><strong>8. ข้อเสนอแนะ:</strong> ${r.suggest1}</div>` : ''}
+
+<!-- หน้า 2 -->
+<div class="pg-break"></div>
+<div class="sec-title">ตอนที่ 3 — ความผูกพันของบุคลากรต่อเทศบาลตำบลสันปูเลย</div>
+<div style="font-size:10px;color:#7a5c00;background:#fffbea;border:1px solid #f0c040;padding:3px 8px;margin-bottom:2mm;border-radius:3px">
+  กรุณาประเมิน: <strong>5 = มากที่สุด | 4 = มาก | 3 = ปานกลาง | 2 = น้อย | 1 = น้อยที่สุด</strong>
+</div>
+<table style="margin-bottom:2mm">
+  <thead>
+    <tr>
+      <th style="text-align:left;width:60%">ตัวชี้วัด</th>
+      <th style="width:40px">5<br><small>มากที่สุด</small></th>
+      <th style="width:40px">4<br><small>มาก</small></th>
+      <th style="width:40px">3<br><small>ปาน<br>กลาง</small></th>
+      <th style="width:40px">2<br><small>น้อย</small></th>
+      <th style="width:40px">1<br><small>น้อย<br>ที่สุด</small></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="sub-hdr"><td colspan="6">ด้านความผูกพันต่องาน</td></tr>
+    ${engGroup(0,5,'')}
+    <tr class="sub-hdr"><td colspan="6">ด้านความผูกพันต่อองค์กร</td></tr>
+    ${engGroup(5,10,'')}
+  </tbody>
+</table>
+${r.suggest2 ? `<div style="font-size:10.5px;margin-bottom:2mm"><strong>ข้อเสนอแนะ:</strong> ${r.suggest2}</div>` : ''}
+
+<div class="sec-title">ตอนที่ 4 — ความพึงพอใจการพัฒนาบุคลากร 3 ปีที่ผ่านมา</div>
+<div style="font-size:11px;padding:4px 8px">
+  <div class="chk-row">
+    ${[5,4,3,2,1].map(v=>`<span style="font-size:11px">${dot(r.satisfaction===v)} ${v} — ${{5:'มากที่สุด',4:'มาก',3:'ปานกลาง',2:'น้อย',1:'น้อยที่สุด'}[v]}</span>`).join('')}
+  </div>
+</div>
+
+<div class="footer">***** ขอขอบคุณทุกท่านที่ให้ความร่วมมือในการตอบแบบสำรวจ *****</div>
+
+<script>window.onload = function(){ window.print(); };<\/script>
+</body></html>`;
+
+  const win = window.open('', '_blank', 'width=900,height=750');
+  win.document.write(html);
+  win.document.close();
+}
+
+function switchTab(name) {
+  const names = ['form','summary','development','engagement','records'];
+  document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('active', names[i] === name));
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'records') renderRecords();
+  else if (name !== 'form') updateDashboard();
+}
+
+function countBy(arr, key) { return arr.reduce((acc, r) => { if(r[key]) acc[r[key]] = (acc[r[key]] || 0) + 1; return acc; }, {}); }
+function countFlat(arr, key) { const acc = {}; arr.forEach(r => (r[key]||[]).forEach(v => { acc[v] = (acc[v]||0)+1; })); return acc; }
+function avg(arr) { const v = arr.filter(x => x != null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; }
+
+function makeChart(id, type, labels, data, colors, opts={}) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  charts[id] = new Chart(ctx, {
+    type,
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 1, borderColor: '#fff', borderRadius: type==='bar'?4:0, ...opts.dataset }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display: opts.legend!==false, position: opts.legendPos||'right', labels:{font:{size:11},boxWidth:12} } }, scales: opts.scales||{}, ...opts.chart }
+  });
+}
+
+function renderTop(id, counts, n) {
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,n);
+  const el = document.getElementById(id);
+  if (!sorted.length) { el.innerHTML = '<div class="empty-state">ยังไม่มีข้อมูล</div>'; return; }
+  const max = sorted[0][1];
+  el.innerHTML = sorted.map(([k,v],i) => `
+    <div class="top-item">
+      <div class="top-rank">${['🥇','🥈','🥉','4','5'][i]}</div>
+      <div class="top-text">${k}<div style="background:#e0e4ef;border-radius:4px;height:5px;margin-top:4px"><div style="width:${Math.round(v/max*100)}%;height:100%;background:#2a78d6;border-radius:4px"></div></div></div>
+      <div class="top-count">${v} คน</div>
+    </div>`).join('');
+}
+
+function starString(s) { if(!s) return '☆☆☆☆☆'; const f=Math.round(s); return '★'.repeat(f)+'☆'.repeat(5-f); }
+
+function updateDashboard() {
+  const n = responses.length;
+  document.getElementById('badge-total').textContent = `ผู้ตอบแบบสำรวจ: ${n} คน`;
+  document.getElementById('badge-date').textContent = n ? `อัปเดตล่าสุด: ${responses[n-1].ts}` : 'อัปเดตล่าสุด: —';
+  document.getElementById('s-total').textContent = n;
+  document.getElementById('s-male').textContent = responses.filter(r=>r.gender==='ชาย').length;
+  document.getElementById('s-female').textContent = responses.filter(r=>r.gender==='หญิง').length;
+
+  const ageNums = responses.map(r=>r.ageExact).filter(v=>v!=null);
+  document.getElementById('s-avg-age').textContent = ageNums.length ? Math.round(avg(ageNums)) : '—';
+
+  const engAvgs = responses.map(r=>{ const v=Object.values(r.engagement).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }).filter(v=>v!=null);
+  const avgEngage = avg(engAvgs);
+  document.getElementById('s-avg-engage').textContent = avgEngage ? avgEngage.toFixed(2) : '—';
+  const satVals = responses.map(r=>r.satisfaction).filter(v=>v!=null);
+  const avgSat = avg(satVals);
+  document.getElementById('s-avg-sat').textContent = avgSat ? avgSat.toFixed(2) : '—';
+  if (!n) return;
+
+  const blues = ['#2a78d6','#1baf7a','#eda100','#008300','#4a3aa7','#e34948','#e87ba4','#eb6834'];
+  const gCounts = countBy(responses,'gender');
+  makeChart('chartGender','doughnut',Object.keys(gCounts),Object.values(gCounts),['#2a78d6','#e87ba4']);
+  const ageOrder=['ต่ำกว่า 24','25-29','30-34','35-39','40-44','45-49','50-54','55+'];
+  const aCounts = countBy(responses,'age');
+  makeChart('chartAge','bar',ageOrder,ageOrder.map(k=>aCounts[k]||0),'#2a78d6',{legend:false,scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}});
+  const sCounts = countBy(responses,'staffType');
+  makeChart('chartStaff','pie',Object.keys(sCounts),Object.values(sCounts),blues);
+
+  // ===== สรุปประเภทบุคลากร KPI + ตาราง =====
+  const stTypes = [
+    { key: 'ข้าราชการ/พนักงานส่วนท้องถิ่น', id: 'kpi-st1', color: '#1F4E79' },
+    { key: 'ข้าราชการ/พนักงานครู',            id: 'kpi-st2', color: '#2E75B6' },
+    { key: 'ลูกจ้างประจำ',                    id: 'kpi-st3', color: '#1baf7a' },
+    { key: 'พนักงานจ้าง',                     id: 'kpi-st4', color: '#eda100' },
+  ];
+  stTypes.forEach(function(st) {
+    const el = document.getElementById(st.id);
+    if (el) el.textContent = sCounts[st.key] || 0;
+  });
+  const stTbody = document.getElementById('stafftype-tbody');
+  if (stTbody && n > 0) {
+    const rows = stTypes.map(function(st, i) {
+      const cnt = sCounts[st.key] || 0;
+      const pct = n > 0 ? (cnt / n * 100).toFixed(1) : '0.0';
+      const barW = n > 0 ? Math.round(cnt / n * 100) : 0;
+      const bg = i % 2 === 0 ? '#f8faff' : '#ffffff';
+      return '<tr style="background:' + bg + '">'
+        + '<td style="padding:10px 14px;border:1px solid #e0e4ef;font-weight:600">' + st.key + '</td>'
+        + '<td style="padding:10px 14px;border:1px solid #e0e4ef;text-align:center;font-weight:700;color:#1F4E79;font-size:30px">' + cnt + '</td>'
+        + '<td style="padding:10px 14px;border:1px solid #e0e4ef;text-align:center;color:#555">' + pct + '%</td>'
+        + '<td style="padding:10px 14px;border:1px solid #e0e4ef">'
+          + '<div style="background:#e0e4ef;border-radius:5px;height:12px"><div style="width:' + barW + '%;height:100%;background:' + st.color + ';border-radius:5px"></div></div>'
+        + '</td>'
+        + '</tr>';
+    });
+    // แถวรวม
+    rows.push('<tr style="background:#D6E4F0;font-weight:700">'
+      + '<td style="padding:10px 14px;border:1px solid #ccc">รวมทั้งสิ้น</td>'
+      + '<td style="padding:10px 14px;border:1px solid #ccc;text-align:center;font-size:30px;color:#1F4E79">' + n + '</td>'
+      + '<td style="padding:10px 14px;border:1px solid #ccc;text-align:center">100%</td>'
+      + '<td style="padding:10px 14px;border:1px solid #ccc"></td>'
+      + '</tr>');
+    stTbody.innerHTML = rows.join('');
+  }
+
+  // ประเภทตำแหน่ง (staffCat)
+  const catOrder = ['บริหารท้องถิ่น','อำนวยการท้องถิ่น','วิชาการ','ทั่วไป','ข้าราชการ/พนักงานครู'];
+  const catColors = ['#1F4E79','#2E75B6','#1baf7a','#eda100','#4a3aa7'];
+  const cCounts = countBy(responses,'staffCat');
+  const catData = catOrder.map(k => cCounts[k]||0);
+  const hasAny = catData.some(v=>v>0);
+  if (hasAny) {
+    makeChart('chartStaffCat','bar', catOrder, catData, catColors,
+      {legend:false, scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{size:14}}}, x:{ticks:{font:{size:12}}}},
+       dataset:{borderRadius:6}});
+  }
+  const eduOrder=['ต่ำกว่า ปวช.','ปวช.','ปวส.','ป.ตรี','ป.โท','ป.เอก'];
+  const eCounts = countBy(responses,'edu');
+  makeChart('chartEdu','bar',eduOrder,eduOrder.map(k=>eCounts[k]||0),'#1baf7a',{legend:false,scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}});
+  const mCounts = countBy(responses,'trainMonth');
+  makeChart('chartMonth','bar',Object.keys(mCounts),Object.values(mCounts),'#eda100',{legend:false,scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}});
+  const dCounts = countBy(responses,'trainDur');
+  makeChart('chartDur','doughnut',Object.keys(dCounts),Object.values(dCounts),blues);
+
+  // ข้อ 7 — จัดอบรมปีละ 1 ครั้ง สถิติ
+  const freqCounts = countBy(responses,'trainFreq');
+  const freqAgree = freqCounts['เห็นด้วย'] || 0;
+  const freqDisagree = freqCounts['ไม่เห็นด้วย'] || 0;
+  const freqTotal = freqAgree + freqDisagree;
+  makeChart('chartFreq','doughnut',
+    ['เห็นด้วย','ไม่เห็นด้วย'],
+    [freqAgree, freqDisagree],
+    ['#1baf7a','#e34948']
+  );
+  const freqEl = document.getElementById('freq-stats');
+  if (freqEl && freqTotal > 0) {
+    const pctAgree = Math.round(freqAgree/freqTotal*100);
+    const pctDis   = Math.round(freqDisagree/freqTotal*100);
+    freqEl.innerHTML =
+      '<div style="margin-bottom:16px">' +
+        '<div style="font-size:28px;font-weight:700;color:#1baf7a;margin-bottom:4px">✅ เห็นด้วย</div>' +
+        '<div style="font-size:36px;font-weight:700;color:#1F4E79">' + freqAgree + ' คน <span style="font-size:24px;color:#1baf7a">(' + pctAgree + '%)</span></div>' +
+        '<div style="background:#e0e4ef;border-radius:6px;height:14px;margin-top:8px"><div style="width:' + pctAgree + '%;height:100%;background:#1baf7a;border-radius:6px"></div></div>' +
+      '</div>' +
+      '<div>' +
+        '<div style="font-size:28px;font-weight:700;color:#e34948;margin-bottom:4px">❌ ไม่เห็นด้วย</div>' +
+        '<div style="font-size:36px;font-weight:700;color:#1F4E79">' + freqDisagree + ' คน <span style="font-size:24px;color:#e34948">(' + pctDis + '%)</span></div>' +
+        '<div style="background:#e0e4ef;border-radius:6px;height:14px;margin-top:8px"><div style="width:' + pctDis + '%;height:100%;background:#e34948;border-radius:6px"></div></div>' +
+      '</div>' +
+      '<div style="margin-top:16px;padding-top:12px;border-top:1px solid #eee;font-size:24px;color:#666">รวมทั้งสิ้น: <strong style="color:#1F4E79">' + freqTotal + ' คน</strong></div>';
+  }
+
+  // ข้อ 4 — งานที่ต้องการพัฒนา สรุป
+  renderDevWork();
+
+  const knowCounts = countFlat(responses,'knowledge');
+  renderTop('top-knowledge',knowCounts,5);
+  const skillCounts = countFlat(responses,'skill');
+  renderTop('top-skill',skillCounts,5);
+  const compCounts = countFlat(responses,'competency');
+  const topComp = Object.entries(compCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if (topComp.length) {
+    makeChart('chartComp','bar',
+      topComp.map(([k])=>k.length>20?k.slice(0,20)+'…':k),
+      topComp.map(([,v])=>v),'#4a3aa7',
+      {legend:false,scales:{x:{ticks:{font:{size:10}}},y:{beginAtZero:true,ticks:{stepSize:1}}},dataset:{borderRadius:4}});
+  }
+
+  document.getElementById('sat-score').textContent = avgSat ? avgSat.toFixed(2) : '—';
+  document.getElementById('sat-stars').textContent = starString(avgSat);
+  const satCounts = countBy(responses.filter(r=>r.satisfaction),'satisfaction');
+  makeChart('chartSat','bar',['1','2','3','4','5'].map(v=>`ระดับ ${v}`),[1,2,3,4,5].map(k=>satCounts[k]||0),
+    ['#e34948','#eb6834','#eda100','#1baf7a','#2a78d6'],{legend:false,scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}});
+
+  const tbody = document.getElementById('engageBody');
+  tbody.innerHTML = '';
+  let radarData = [];
+  for (let i=1;i<=10;i++) {
+    const vals = responses.map(r=>r.engagement['e'+i]).filter(v=>v!=null);
+    const mean = avg(vals);
+    radarData.push(mean||0);
+    if (mean===null) { tbody.innerHTML+=`<tr><td>${ENGAGE_LABELS[i-1]}</td><td colspan="3" style="text-align:center;color:#ccc">—</td></tr>`; continue; }
+    const pct = (mean/5)*100;
+    const color = pct>=80?'#1baf7a':pct>=60?'#eda100':'#e34948';
+    tbody.innerHTML+=`<tr><td>${ENGAGE_LABELS[i-1]}</td><td align="center"><strong>${mean.toFixed(2)}</strong></td><td><div class="score-bar"><div class="score-fill" style="width:${pct.toFixed(0)}%;background:${color}"></div></div></td><td align="center" style="color:#666;font-size:12px">${vals.length} คน</td></tr>`;
+  }
+
+  if (charts['chartRadar']) charts['chartRadar'].destroy();
+  const rctx = document.getElementById('chartRadar');
+  if (rctx) {
+    charts['chartRadar'] = new Chart(rctx,{
+      type:'radar',
+      data:{ labels:ENGAGE_LABELS.map(l=>l.length>12?l.slice(0,12)+'…':l),
+        datasets:[{label:'ค่าเฉลี่ยความผูกพัน',data:radarData,backgroundColor:'rgba(42,120,214,0.18)',borderColor:'#2a78d6',borderWidth:2,pointBackgroundColor:'#2a78d6'}]},
+      options:{responsive:true,maintainAspectRatio:false,scales:{r:{beginAtZero:true,min:0,max:5,ticks:{stepSize:1}}},plugins:{legend:{display:false}}}
+    });
+  }
+}
+</script>
+
+<!-- TAB 5: RECORDS -->
+<div class="tab-content content" id="tab-records">
+    <div class="print-page-title">รายการเอกสารที่จัดเก็บ — เทศบาลตำบลสันปูเลย ปีงบประมาณ พ.ศ. 2570</div>
+  <div class="print-toolbar no-print">
+    <button onclick="printTab('tab-records','เอกสารที่จัดเก็บ')" class="tab-print-btn">🖨️ พิมพ์รายการเอกสารทั้งหมด (A4)</button>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-size:32px;font-weight:700;color:#1F4E79">🗂️ เอกสารที่จัดเก็บทั้งหมด</div>
+      <div style="font-size:32px;color:#888;margin-top:6px">รายการแบบสำรวจที่บันทึกแล้ว — คลิก "พิมพ์" เพื่อพิมพ์รายการใดก็ได้</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span style="background:#D6E4F0;color:#1F4E79;padding:6px 14px;border-radius:20px;font-size:32px;font-weight:700" id="rec-count-badge">0 รายการ</span>
+    </div>
+  </div>
+  <div id="records-list">
+    <div class="empty-state" style="background:white;border-radius:12px;border:1px solid #e0e4ef;padding:60px">
+      <div style="font-size:40px;margin-bottom:12px">📭</div>
+      <div style="font-size:32px;color:#aaa">ยังไม่มีเอกสารที่จัดเก็บ<br><span style="font-size:13px">กรอกและบันทึกแบบสำรวจก่อน</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT PREVIEW MODAL -->
+<div id="print-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);z-index:2000;overflow-y:auto">
+  <div style="background:white;max-width:820px;margin:30px auto;border-radius:12px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.3)">
+    <div style="background:#1F4E79;color:white;padding:14px 20px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-weight:700;font-size:15px">🖨️ ตัวอย่างเอกสาร — เทศบาลตำบลสันปูเลย</span>
+      <div style="display:flex;gap:10px">
+        <button onclick="doPrint()" style="background:#2E75B6;color:white;border:none;padding:10px 24px;border-radius:6px;font-size:32px;font-weight:700;cursor:pointer;font-family:inherit">🖨️ พิมพ์</button>
+        <button onclick="closeModal()" style="background:rgba(255,255,255,0.2);color:white;border:none;padding:10px 20px;border-radius:6px;font-size:32px;cursor:pointer;font-family:inherit">✕ ปิด</button>
+      </div>
+    </div>
+    <input type="hidden" id="modal-record-idx" value="0"><div id="modal-body" style="padding:28px 36px;font-family:'Sarabun','TH Sarabun New',Arial,sans-serif;font-size:15px;line-height:1.7;color:#222"></div>
+  </div>
+</div>
+
+<script>
+/* ===== DEV WORK SUMMARY ===== */
+function renderDevWork() {
+  const el = document.getElementById('devwork-summary');
+  if (!el) return;
+  // รวบรวมงานทั้งหมด
+  const allWork = [];
+  responses.forEach(function(r, idx) {
+    (r.devWork || []).forEach(function(w) {
+      if (w && w.trim()) allWork.push({ text: w.trim(), idx: idx+1 });
+    });
+  });
+  if (!allWork.length) {
+    el.innerHTML = '<div class="empty-state">ยังไม่มีข้อมูล</div>';
+    return;
+  }
+  // นับซ้ำ (case-insensitive)
+  const counts = {};
+  allWork.forEach(function(item) {
+    const key = item.text.toLowerCase();
+    if (!counts[key]) counts[key] = { text: item.text, count: 0, respondents: [] };
+    counts[key].count++;
+    counts[key].respondents.push(item.idx);
+  });
+  const sorted = Object.values(counts).sort(function(a,b){ return b.count - a.count; });
+  const medals = ['🥇','🥈','🥉'];
+  el.innerHTML =
+    '<div style="margin-bottom:14px;font-size:26px;color:#555">รวมทั้งสิ้น <strong style="color:#1F4E79">' + allWork.length + ' รายการ</strong> จาก <strong style="color:#1F4E79">' + responses.length + ' คน</strong></div>' +
+    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:26px">' +
+      '<thead><tr style="background:#1F4E79;color:white">' +
+        '<th style="padding:10px 12px;text-align:center;width:60px">ลำดับ</th>' +
+        '<th style="padding:10px 12px;text-align:left">งานที่ต้องการพัฒนา</th>' +
+        '<th style="padding:10px 12px;text-align:center;width:100px">จำนวน</th>' +
+      '</tr></thead><tbody>' +
+      sorted.map(function(item, i) {
+        var bg = i%2===0?'#f8faff':'#ffffff';
+        var rank = i < 3 ? medals[i] : (i+1)+'';
+        return '<tr style="background:'+bg+'">' +
+          '<td style="padding:10px 12px;text-align:center;font-weight:700;font-size:28px">'+rank+'</td>' +
+          '<td style="padding:10px 12px">'+item.text+'</td>' +
+          '<td style="padding:10px 12px;text-align:center"><span style="background:#D6E4F0;color:#1F4E79;padding:3px 12px;border-radius:10px;font-weight:700">'+item.count+' คน</span></td>' +
+        '</tr>';
+      }).join('') +
+    '</tbody></table></div>';
+}
+
+function printDevWork() {
+  const allWork = [];
+  responses.forEach(function(r, idx) {
+    (r.devWork||[]).forEach(function(w) {
+      if (w && w.trim()) allWork.push({ text: w.trim(), idx: idx+1 });
+    });
+  });
+  const counts = {};
+  allWork.forEach(function(item) {
+    var key = item.text.toLowerCase();
+    if (!counts[key]) counts[key] = { text: item.text, count: 0 };
+    counts[key].count++;
+  });
+  var sorted = Object.values(counts).sort(function(a,b){ return b.count-a.count; });
+  var rows = sorted.map(function(item, i) {
+    var bg = i%2===0 ? '#f8faff' : '#ffffff';
+    return '<tr style="background:'+bg+'"><td style="padding:7px 10px;border:1px solid #ddd;text-align:center;font-weight:700">'+(i+1)+'</td><td style="padding:7px 12px;border:1px solid #ddd">'+item.text+'</td><td style="padding:7px 10px;border:1px solid #ddd;text-align:center;font-weight:700">'+item.count+'</td></tr>';
+  }).join('');
+  var win = window.open('', '_blank', 'width=800,height:700');
+  win.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>สรุปงานที่ต้องการพัฒนา</title>' +
+    '<style>body{font-family:\'Sarabun\',\'TH Sarabun New\',Arial,sans-serif;font-size:15px;margin:20px 30px;color:#222;} @page{margin:15mm 18mm;}</style>' +
+    '</head><body>' +
+    '<div style="text-align:center;margin-bottom:18px;border-bottom:2px solid #1F4E79;padding-bottom:12px">' +
+      '<div style="font-size:18px;font-weight:700;color:#1F4E79">สรุปงานที่ต้องการพัฒนา</div>' +
+      '<div style="font-size:14px;color:#555;margin-top:4px">เทศบาลตำบลสันปูเลย — ประจำปีงบประมาณ พ.ศ. 2570</div>' +
+      '<div style="font-size:12px;color:#888;margin-top:2px">รวม ' + allWork.length + ' รายการ จาก ' + responses.length + ' คน</div>' +
+    '</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:14px">' +
+      '<thead><tr style="background:#1F4E79;color:white">' +
+        '<th style="padding:8px 10px;border:1px solid #555;width:60px">ลำดับ</th>' +
+        '<th style="padding:8px 12px;border:1px solid #555;text-align:left">งานที่ต้องการพัฒนา</th>' +
+        '<th style="padding:8px 10px;border:1px solid #555;width:80px">จำนวน (คน)</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody>' +
+    '</table>' +
+    '<div style="text-align:center;margin-top:20px;font-size:12px;color:#aaa">***** เทศบาลตำบลสันปูเลย *****</div>' +
+    '<script>window.onload=function(){window.print();};<\/script></body></html>');
+  win.document.close();
+}
+
+/* ===== RECORDS & PRINT SYSTEM ===== */
+const ENG_LABELS_FULL = [
+  'รู้สึกมีแรงบันดาลใจและความกระตือรือร้นที่จะทำงานให้สำเร็จ',
+  'ยินดีทุ่มเทพลังกาย พลังใจ และอุทิศเวลาในการทำงานอย่างเต็มความสามารถ',
+  'ช่วง 1 ปีที่ผ่านมา ไม่เคยคิดถึงการลาออกหรือโอนย้ายออกจากเทศบาลฯ',
+  'มีความสมดุลระหว่างชีวิตการงานและชีวิตส่วนตัว',
+  'รู้สึกภาคภูมิใจในเทศบาลตำบลสันปูเลย',
+  'สามารถพึ่งพาทีมงานได้เมื่อประสบปัญหาในการทำงาน',
+  'เพื่อนร่วมงานใส่ใจสุขภาพและความเป็นอยู่ของเรา',
+  'หัวหน้าส่งเสริมการเรียนรู้และพัฒนาของตัวเรา',
+  'ผู้บริหารสร้างแรงจูงใจ ความมุ่งมั่น และสภาพแวดล้อมที่ดีให้กับบุคลากร',
+  'พอใจกับสวัสดิการและประโยชน์เกื้อกูลของเทศบาลตำบลสันปูเลย'
+];
+
+function renderRecords() {
+  const list = document.getElementById('records-list');
+  const badge = document.getElementById('rec-count-badge');
+  if (!badge) return;
+  badge.textContent = responses.length + ' รายการ';
+  if (!responses.length) {
+    list.innerHTML = '<div class="empty-state" style="background:white;border-radius:12px;border:1px solid #e0e4ef;padding:60px"><div style="font-size:40px;margin-bottom:12px">📭</div><div style="font-size:32px;color:#aaa">ยังไม่มีเอกสารที่จัดเก็บ</div></div>';
+    return;
+  }
+  list.innerHTML = responses.map(function(r, idx) {
+    var engVals = Object.values(r.engagement).filter(function(v){ return v != null; });
+    var avgEng = engVals.length ? (engVals.reduce(function(a,b){return a+b;},0)/engVals.length).toFixed(2) : '—';
+    return '<div style="background:white;border-radius:12px;border:1px solid #e0e4ef;padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">'
+      + '<div style="background:#1F4E79;color:white;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size: 32px;flex-shrink:0">' + (idx+1) + '</div>'
+      + '<div style="flex:1;min-width:200px">'
+        + '<div style="font-weight:700;font-size:15px;color:#1F4E79">ฉบับที่ ' + (idx+1) + ' — ' + r.ts + '</div>'
+        + '<div style="font-size:32px;color:#555;margin-top:6px">'
+          + r.gender + ' | ' + (r.ageExact ? 'อายุ ' + r.ageExact + ' ปี' : r.age + ' ปี')
+          + ' | ' + r.edu + ' | ' + r.staffType
+          + (r.jobLine ? ' | สายงาน: ' + r.jobLine : '')
+        + '</div>'
+        + '<div style="font-size:12px;color:#888;margin-top:3px">'
+          + 'ความรู้: ' + (r.knowledge.slice(0,2).join(', ') + (r.knowledge.length > 2 ? ' +อีก ' + (r.knowledge.length-2) + ' รายการ' : ''))
+          + ' &nbsp;|&nbsp; ความผูกพันเฉลี่ย: <strong style="color:#2E75B6">' + avgEng + '</strong>/5'
+          + ' &nbsp;|&nbsp; ความพึงพอใจ: <strong style="color:#2E75B6">' + (r.satisfaction || '—') + '</strong>/5'
+        + '</div>'
+      + '</div>'
+      + '<button onclick="openRecord(' + idx + ')" style="background:#2E75B6;color:white;border:none;padding:9px 20px;border-radius:8px;font-size:32px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">🔍 ดู / พิมพ์</button>'
+    + '</div>';
+  }).join('');
+}
+
+function buildRecordHTML(r) {
+  var satLabel = {5:'มากที่สุด',4:'มาก',3:'ปานกลาง',2:'น้อย',1:'น้อยที่สุด'}[r.satisfaction] || '—';
+  var engRowsWork = '';
+  var engRowsOrg = '';
+  for (var i = 0; i < 10; i++) {
+    var score = r.engagement['e'+(i+1)];
+    var cells = [5,4,3,2,1].map(function(v){
+      return '<td style="text-align:center;padding:6px 8px;border:1px solid #ddd;font-size:15px;font-weight:700">' + (score === v ? '✓' : '□') + '</td>';
+    }).join('');
+    var bg = i%2===0 ? '#f9fbff' : '#ffffff';
+    var row = '<tr style="background:'+bg+'"><td style="padding:6px 10px;border:1px solid #ddd;font-size:14px">'+(i+1)+'. '+ENG_LABELS_FULL[i]+'</td>'+cells+'</tr>';
+    if (i < 5) engRowsWork += row; else engRowsOrg += row;
+  }
+  var subHdr = function(txt){ return '<tr style="background:#D6E4F0"><td colspan="6" style="padding:7px 10px;font-weight:700;color:#1F4E79;border:1px solid #ddd;font-size:14px">'+txt+'</td></tr>'; };
+
+  return '<div style="text-align:center;margin-bottom:18px;border-bottom:2px solid #1F4E79;padding-bottom:14px">'
+    + '<div style="font-size:18px;font-weight:700;color:#1F4E79">แบบสำรวจความต้องการพัฒนาบุคลากรและความผูกพัน</div>'
+    + '<div style="font-size:14px;color:#333;margin-top:4px">ของเทศบาลตำบลสันปูเลย &nbsp; ประจำปีงบประมาณ พ.ศ. 2570</div>'
+    + '<div style="font-size:12px;color:#888;margin-top:3px">วันที่บันทึก: ' + r.ts + '</div>'
+  + '</div>'
+
+  + '<div style="background:#EEF4FB;border:1px solid #2E75B6;border-radius:7px;padding:9px 14px;margin-bottom:16px;font-size:13px;color:#333">'
+    + '<strong style="color:#1F4E79">คำชี้แจง :</strong> แบบสำรวจฉบับนี้มีวัตถุประสงค์เพื่อพัฒนาบุคลากรและสร้างความผูกพันต่อองค์กรปกครองส่วนท้องถิ่น'
+  + '</div>'
+
+  + '<div style="font-weight:700;font-size:15px;color:#1F4E79;background:#D6E4F0;padding:8px 12px;border-radius:6px;margin-bottom:10px">ตอนที่ 1 — ข้อมูลทั่วไป</div>'
+  + '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px">'
+    + '<tr style="background:#f5f9ff"><td style="padding:6px 12px;border:1px solid #ddd;width:35%;color:#555">1.1 เพศ</td><td style="padding:6px 12px;border:1px solid #ddd;font-weight:600">'+r.gender+'</td></tr>'
+    + '<tr><td style="padding:6px 12px;border:1px solid #ddd;color:#555">1.2 อายุ</td><td style="padding:6px 12px;border:1px solid #ddd;font-weight:600">'+(r.ageExact ? r.ageExact+' ปี' : '—')+'</td></tr>'
+    + '<tr style="background:#f5f9ff"><td style="padding:6px 12px;border:1px solid #ddd;color:#555">1.3 ช่วงอายุ</td><td style="padding:6px 12px;border:1px solid #ddd;font-weight:600">'+r.age+'</td></tr>'
+    + '<tr><td style="padding:6px 12px;border:1px solid #ddd;color:#555">1.4 การศึกษา</td><td style="padding:6px 12px;border:1px solid #ddd;font-weight:600">'+r.edu+'</td></tr>'
+    + '<tr style="background:#f5f9ff"><td style="padding:6px 12px;border:1px solid #ddd;color:#555">1.5 ประเภทบุคลากร</td><td style="padding:6px 12px;border:1px solid #ddd;font-weight:600">'+r.staffType+'</td></tr>'
+    + '<tr><td style="padding:6px 12px;border:1px solid #ddd;color:#555">1.6 ประเภท</td><td style="padding:6px 12px;border:1px solid #ddd;font-weight:600">'+(r.staffCat||'—')+'</td></tr>'
+    + '<tr style="background:#f5f9ff"><td style="padding:6px 12px;border:1px solid #ddd;color:#555">1.7 สายงาน</td><td style="padding:6px 12px;border:1px solid #ddd;font-weight:600">'+(r.jobLine||'—')+'</td></tr>'
+  + '</table>'
+
+  + '<div style="font-weight:700;font-size:15px;color:#1F4E79;background:#D6E4F0;padding:8px 12px;border-radius:6px;margin-bottom:10px">ตอนที่ 2 — ความต้องการพัฒนาบุคลากร</div>'
+  + '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px">'
+    + '<tr style="background:#f5f9ff"><td style="padding:7px 12px;border:1px solid #ddd;width:35%;color:#555;vertical-align:top">1. ความรู้ที่ต้องการพัฒนา</td><td style="padding:7px 12px;border:1px solid #ddd">'+r.knowledge.join('<br>')+'</td></tr>'
+    + '<tr><td style="padding:7px 12px;border:1px solid #ddd;color:#555;vertical-align:top">2. ทักษะที่ต้องการพัฒนา</td><td style="padding:7px 12px;border:1px solid #ddd">'+r.skill.join('<br>')+'</td></tr>'
+    + '<tr style="background:#f5f9ff"><td style="padding:7px 12px;border:1px solid #ddd;color:#555;vertical-align:top">3. สมรรถนะที่ต้องการพัฒนา</td><td style="padding:7px 12px;border:1px solid #ddd">'+r.competency.join('<br>')+'</td></tr>'
+    + '<tr><td style="padding:7px 12px;border:1px solid #ddd;color:#555;vertical-align:top">4. งานที่ต้องการพัฒนา</td><td style="padding:7px 12px;border:1px solid #ddd">'+r.devWork.map(function(w,i){return (i+1)+') '+w;}).join('<br>')+'</td></tr>'
+    + '<tr style="background:#f5f9ff"><td style="padding:7px 12px;border:1px solid #ddd;color:#555">5. ช่วงเวลาสะดวก</td><td style="padding:7px 12px;border:1px solid #ddd">'+(r.trainMonth||'—')+'</td></tr>'
+    + '<tr><td style="padding:7px 12px;border:1px solid #ddd;color:#555">6. ระยะเวลาฝึกอบรม</td><td style="padding:7px 12px;border:1px solid #ddd">'+(r.trainDur||'—')+'</td></tr>'
+    + '<tr style="background:#f5f9ff"><td style="padding:7px 12px;border:1px solid #ddd;color:#555">7. จัดอบรมปีละ 1 ครั้ง</td><td style="padding:7px 12px;border:1px solid #ddd">'+(r.trainFreq||'—')+'</td></tr>'
+    + (r.suggest1 ? '<tr><td style="padding:7px 12px;border:1px solid #ddd;color:#555;vertical-align:top">8. ข้อเสนอแนะ</td><td style="padding:7px 12px;border:1px solid #ddd">'+r.suggest1+'</td></tr>' : '')
+  + '</table>'
+
+  + '<div style="font-weight:700;font-size:15px;color:#1F4E79;background:#D6E4F0;padding:8px 12px;border-radius:6px;margin-bottom:10px">ตอนที่ 3 — ความผูกพันของบุคลากร</div>'
+  + '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px">'
+    + '<thead><tr style="background:#1F4E79;color:white">'
+      + '<th style="padding:7px 10px;border:1px solid #555;text-align:left">ตัวชี้วัด</th>'
+      + '<th style="padding:7px 6px;border:1px solid #555;text-align:center;width:64px">5<br><small style="font-weight:400">มากที่สุด</small></th>'
+      + '<th style="padding:7px 6px;border:1px solid #555;text-align:center;width:64px">4<br><small style="font-weight:400">มาก</small></th>'
+      + '<th style="padding:7px 6px;border:1px solid #555;text-align:center;width:64px">3<br><small style="font-weight:400">ปานกลาง</small></th>'
+      + '<th style="padding:7px 6px;border:1px solid #555;text-align:center;width:64px">2<br><small style="font-weight:400">น้อย</small></th>'
+      + '<th style="padding:7px 6px;border:1px solid #555;text-align:center;width:64px">1<br><small style="font-weight:400">น้อยที่สุด</small></th>'
+    + '</tr></thead>'
+    + '<tbody>' + subHdr('ด้านความผูกพันต่องาน') + engRowsWork + subHdr('ด้านความผูกพันต่อองค์กร') + engRowsOrg + '</tbody>'
+  + '</table>'
+  + (r.suggest2 ? '<div style="font-size:13px;color:#555;margin-bottom:12px"><strong style="color:#1F4E79">ข้อเสนอแนะความผูกพัน:</strong> '+r.suggest2+'</div>' : '')
+
+  + '<div style="font-weight:700;font-size:15px;color:#1F4E79;background:#D6E4F0;padding:8px 12px;border-radius:6px;margin-bottom:10px">ตอนที่ 4 — ความพึงพอใจการพัฒนาบุคลากร 3 ปีที่ผ่านมา</div>'
+  + '<div style="font-size:14px;padding:10px 14px;background:#f5f9ff;border-radius:6px;border:1px solid #D6E4F0">'
+    + 'ระดับความพึงพอใจ: <strong style="color:#1F4E79;font-size: 32px">'+r.satisfaction+' — '+satLabel+'</strong>'
+  + '</div>'
+  + '<div style="text-align:center;margin-top:22px;padding-top:12px;border-top:1px solid #eee;font-size:12px;color:#aaa">***** ขอขอบคุณทุกท่านที่ให้ความร่วมมือในการตอบแบบสำรวจ *****</div>';
+}
+
+function openRecord(idx) {
+  var r = responses[idx];
+  document.getElementById('modal-body').innerHTML = buildRecordHTML(r);
+  document.getElementById('modal-record-idx').value = idx;
+  document.getElementById('print-modal').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('print-modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function doPrint() {
+  var idx = parseInt(document.getElementById('modal-record-idx').value);
+  var r = responses[idx];
+  var html = buildRecordHTML(r);
+  var win = window.open('', '_blank', 'width=960,height=800');
+  win.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">'
+    + '<title>แบบสำรวจพัฒนาบุคลากร — เทศบาลตำบลสันปูเลย 2570</title>'
+    + '<style>body{font-family:\'Sarabun\',\'TH Sarabun New\',Arial,sans-serif;font-size:14px;margin:20px 30px;color:#222;line-height:1.6;}'
+    + '@page{margin:15mm 18mm;} @media print{body{margin:0;}}</style>'
+    + '</head><body>' + html
+    + '<script>window.onload=function(){window.print();};<\/script></body></html>');
+  win.document.close();
+}
+</script>
+
+</body>
+</html>
